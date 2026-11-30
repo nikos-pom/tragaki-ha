@@ -770,6 +770,28 @@ class TragakiTabletCard extends HTMLElement {
   }
 
   // ---------- ALARM ----------
+  _sensorCard(mot) {
+    const item = (id, name, kind) => {
+      const on = this._on(id);
+      const icon = kind === 'door' ? (on ? 'mdi:door-open' : 'mdi:door-closed') : kind === 'win' ? (on ? 'mdi:window-open-variant' : 'mdi:window-closed-variant') : (on ? 'mdi:motion-sensor' : 'mdi:motion-sensor-off');
+      const st = kind === 'motion' ? (on ? 'Motion' : 'Clear') : (on ? 'Open' : 'Closed');
+      const ago = this._ago(id);
+      const cls = on ? (kind === 'motion' ? 'on' : 'alert') : 'safe';
+      return `<div class="lmini smn ${cls}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
+        <div class="lt"><div class="nm">${esc(name)}</div><div class="st">${st}${ago ? ' · ' + ago : ''}</div></div></div>`;
+    };
+    const anyOpen = [E.mainDoor, E.backDoor, E.winLiving, E.winBedroom].filter((id) => this._on(id)).length;
+    return `<div class="card lcard scard wide" style="grid-row:2/4;grid-column:4/6">
+      <div class="lhead"><h3><ha-icon icon="mdi:shield-search"></ha-icon>Sensors <span>${anyOpen ? `${anyOpen} open` : 'all closed'}</span></h3></div>
+      <div class="lgrid sgrid">
+        ${item(E.mainDoor, 'Main door', 'door')}${item(E.backDoor, 'Back door', 'door')}
+        ${item(E.winLiving, 'Living rm', 'win')}${item(E.winBedroom, 'Bedroom', 'win')}
+        ${item(E.motion, 'Kitchen', 'motion')}
+        <div class="lmini smn info"><div class="ico"><ha-icon icon="mdi:timer-outline"></ha-icon></div>
+          <div class="lt"><div class="nm">Delay</div><div class="st">Doors 20 s</div></div></div>
+      </div></div>`;
+  }
+
   _alarmPage() {
     const al = this._st(E.alarm) || 'unavailable';
     const cls = al === 'disarmed' ? 'safe' : al === 'triggered' || al === 'pending' ? 'alert' : al === 'unavailable' ? 'unav' : 'armed';
@@ -792,11 +814,7 @@ class TragakiTabletCard extends HTMLElement {
       </div>
       <div class="tile status wide ${cls}" style="grid-row:1;grid-column:4/6"><div class="hd"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
         <div><div class="nm xl">${esc((ALARM_NAME[al] || al).toUpperCase())}</div><div class="st">${sub}</div></div></div></div>
-      ${door('2/4', E.mainDoor, 'Main door')}
-      ${door('2/5', E.backDoor, 'Back door')}
-      ${this._tile({ pos: '3/4', icon: mot ? 'mdi:motion-sensor' : 'mdi:motion-sensor-off', name: 'Kitchen motion', state: [mot ? 'Motion' : 'Clear', this._ago(E.motion)].filter(Boolean).join(' · '), cls: mot ? 'on' : '', hold: `more|${E.motion}` })}
-      ${(() => { const wl = this._on(E.winLiving), wb = this._on(E.winBedroom); const open = [wl ? 'Living room' : '', wb ? 'Bedroom' : ''].filter(Boolean);
-        return this._tile({ pos: '3/5', icon: open.length ? 'mdi:window-open-variant' : 'mdi:window-closed-variant', name: 'Windows', state: open.length ? `${open.join(' + ')} open` : 'All closed · instant', cls: open.length ? 'alert-soft' : 'safe', hold: `more|${wl ? E.winLiving : E.winBedroom}` }); })()}
+      ${this._sensorCard(mot)}
     </div>`;
   }
 
@@ -1261,6 +1279,14 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
+.tt .body .lgrid.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.lmini.smn{flex-direction:row;align-items:center;gap:10px;cursor:default}
+.tt .body .scard .lmini .ico{width:46px;height:46px;flex:none}.tt .body .scard .lmini .ico ha-icon{--mdc-icon-size:28px}
+.tt .body .scard .lmini .nm{font-size:21px;line-height:1.1}.tt .body .scard .lmini .st{font-size:16px;margin-top:2px;white-space:nowrap}
+.lmini.smn.safe .ico{background:#1d4d3e;color:#7ff0c8;box-shadow:none}
+.lmini.smn.alert{background:linear-gradient(150deg,#5a1a1a,#2a1414 80%);border-color:#ff5a5a}.lmini.smn.alert .ico{background:#ff5a5a;color:#2a0606}
+.lmini.smn.info .ico{color:#f6ab8e}
+
 .tile.dimm.off,.tile.dimm.unav{cursor:pointer}
 .tile.dimm.off .hd,.tile.dimm.unav .hd{flex:1;flex-direction:column;align-items:flex-start;justify-content:space-between}
 .tt .body .tile.dimm.off .ico,.tt .body .tile.dimm.unav .ico{width:76px;height:76px}.tt .body .tile.dimm.off .ico ha-icon,.tt .body .tile.dimm.unav .ico ha-icon{--mdc-icon-size:48px}
