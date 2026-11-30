@@ -481,6 +481,34 @@ class TragakiTabletCard extends HTMLElement {
       ${pill}`;
   }
 
+  _phead(page) {
+    const now = new Date(); this._minute = hhmm(now);
+    const tab = TABS.find((t) => t[0] === page) || [page, 'mdi:home', page];
+    const lightsOn = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.tv, E.entrance, E.outdoor, E.closet].filter((id) => this._on(id)).length;
+    const al = this._st(E.alarm) || 'unavailable';
+    const num = (id, d) => this._num(id, d);
+    const probs = this._problems();
+    const sysIssues = [this._st(E.z2m) === 'off', this._st(E.internet) === 'off', parseFloat(this._st(E.zbLast)) >= 60, this._st(E.boilerTemp) === 'unavailable'].filter(Boolean).length;
+    const sub = {
+      lights: lightsOn ? `${lightsOn} light${lightsOn > 1 ? 's' : ''} on` : 'All lights off',
+      alarm: `${ALARM_NAME[al] || al}${probs.length ? ' · ' + probs[0] : ''}`,
+      climate: `${num(E.temp, 1) ?? '–'}° inside · ${this._on(E.burner) ? 'burner on' : this._on(E.heatingSys) ? 'heating on' : 'heating off'}`,
+      cameras: '4 cameras · picture only',
+      energy: `${num(E.totalPower, 0) ?? '–'} W now · €${num(E.costToday, 2) ?? '–'} today`,
+      system: sysIssues ? `${sysIssues} problem${sysIssues > 1 ? 's' : ''}` : 'All systems running',
+    }[page] || '';
+    const w = this._st(E.weather) || 'cloudy';
+    const wt = this._a(E.weather, 'temperature');
+    const status = probs.length
+      ? `<span class="chip bad" data-tap="nav|alarm"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(probs[0])}</span>`
+      : `<span class="chip okc" data-tap="nav|alarm"><ha-icon icon="mdi:check-circle"></ha-icon>All OK</span>`;
+    return `<div class="ph-ico"><ha-icon icon="${tab[1]}"></ha-icon></div>
+      <div class="ph-t"><b>${esc(tab[2])}</b><span>${esc(sub)}</span></div>
+      <div class="ph-r">${status}
+        <span class="chip" data-tap="nav|weather"><ha-icon icon="mdi:${WX_ICON[w] || 'weather-cloudy'}"></ha-icon><b>${wt !== undefined ? Math.round(wt) + '°' : '–'}</b></span>
+        <span class="ph-clock">${hhmm(now)}</span></div>`;
+  }
+
   _tile({ pos, icon, name, state, cls = '', tap = '', hold = '' }) {
     const [r, c] = pos.split('/');
     return `<div class="tile ${cls}" style="grid-row:${r};grid-column:${c}" ${tap ? `data-tap="${tap}"` : ''} ${hold ? `data-hold="${hold}"` : ''}>
@@ -590,12 +618,12 @@ class TragakiTabletCard extends HTMLElement {
       </div></div>`;
   }
 
-  _heatCard(temp, target, sys, burner) {
+  _heatCard(temp, target, sys, burner, pos = 'grid-row:1;grid-column:4/6', vert = false) {
     const hw = this._on(E.hotWater);
     const mini = (cls, tap, icon, name, st) => `<div class="lmini ${cls}" data-tap="${tap}" data-hold="nav|climate">
       <div class="ico"><ha-icon icon="${icon}"></ha-icon></div><div class="lt"><div class="nm">${name}</div><div class="st">${st}</div></div></div>`;
     const head = burner ? '<span class="burn"><ha-icon icon="mdi:fire"></ha-icon>Burner on</span>' : `<span>${temp ?? '–'}° inside</span>`;
-    return `<div class="card lcard hcard wide" style="grid-row:1;grid-column:4/6">
+    return `<div class="card lcard hcard wide ${vert ? 'vert' : ''}" style="${pos}">
       <div class="lhead"><h3><ha-icon icon="mdi:radiator"></ha-icon>Heating ${head}</h3></div>
       <div class="lgrid hgrid">
         ${mini(burner && !hw ? 'fire' : sys ? 'on' : '', `toggle|${E.heatingSys}`, 'mdi:fire', 'Heating', !sys ? `Off · ${temp ?? '–'}°` : burner && !hw ? `Burning · ${temp ?? '–'}°` : `${temp ?? '–'}° → ${target ?? '–'}°`)}
@@ -781,8 +809,7 @@ class TragakiTabletCard extends HTMLElement {
     const t5 = (id) => (this._st(id) || '').slice(0, 5);
     const w = this._st(E.weather);
     return `<div class="grid">
-      ${this._tile({ pos: '1/1', icon: 'mdi:radiator', name: 'Heating', state: sys ? 'System on' : 'System off', cls: burner ? 'fire' : sys ? 'on' : '', tap: `toggle|${E.heatingSys}` })}
-      ${this._tile({ pos: '2/1', icon: 'mdi:water-boiler', name: 'Hot water', state: this._on(E.hotWater) ? 'On' : 'Off', cls: this._on(E.hotWater) ? 'fire' : '', tap: `toggle|${E.hotWater}` })}
+      ${this._heatCard(temp, target, sys, burner, 'grid-row:1/3;grid-column:1', true)}
       <div class="card thermo wide ${sys ? '' : 'off'} ${burner ? 'burn' : ''}" style="grid-row:1/3;grid-column:2/4">
         <h3><ha-icon icon="mdi:thermostat"></ha-icon>Thermostat · ${nightMode ? 'Night' : 'Day'} mode${burner ? '<span class="flame"><ha-icon icon="mdi:fire"></ha-icon></span>' : ''}</h3>
         <div class="tb">
@@ -843,6 +870,13 @@ class TragakiTabletCard extends HTMLElement {
   }
 
   // ---------- SYSTEM ----------
+  _sgroup(row, icon, title, items) {
+    return `<div class="card lcard sgcard wide" style="grid-row:${row};grid-column:1/6">
+      <div class="lhead"><h3><ha-icon icon="${icon}"></ha-icon>${title}</h3></div>
+      <div class="sggrid">${items.map(([ic, nm, val, cls, id]) => `<div class="smini ${cls}" data-hold="more|${id}">
+        <div class="sh"><div class="ico"><ha-icon icon="${ic}"></ha-icon></div><span>${esc(nm)}</span></div><b>${val}</b></div>`).join('')}</div></div>`;
+  }
+
   _system() {
     const n = (id, d) => this._num(id, d);
     const lvl = (v, warn, bad) => (v === null ? 'unav' : parseFloat(v) >= bad ? 'bad' : parseFloat(v) >= warn ? 'warn' : 'good');
@@ -852,16 +886,20 @@ class TragakiTabletCard extends HTMLElement {
     const batHtml = bats.map(([nm, v, id]) => `<div class="bat" data-hold="more|${id}"><span>${esc(nm)}</span>
       <div class="bar"><div style="width:${Math.max(3, v)}%" class="${v < 15 ? 'bad' : v < 30 ? 'warn' : 'good'}"></div></div><b>${Math.round(v)}%</b></div>`).join('');
     return `<div class="grid">
-      ${this._stat({ pos: '1/1', icon: 'mdi:zigbee', name: 'Zigbee', value: this._on(E.z2m) ? 'Online' : 'OFFLINE', cls: okc(E.z2m), hold: `more|${E.z2m}` })}
-      ${this._stat({ pos: '1/2', icon: 'mdi:web', name: 'Internet', value: this._on(E.internet) ? 'Online' : 'OFFLINE', cls: okc(E.internet), hold: `more|${E.internet}` })}
-      ${this._stat({ pos: '1/3', icon: 'mdi:timer-sand', name: 'Last Zigbee msg', value: zb === null ? '–' : `${zb} min`, cls: lvl(zb, 30, 60), hold: `more|${E.zbLast}` })}
-      ${this._stat({ pos: '1/4', icon: 'mdi:access-point', name: 'SLZB chip', value: `${n(E.slzbTemp, 0) ?? '–'}°C`, cls: lvl(n(E.slzbTemp, 0), 60, 75), hold: `more|${E.slzbTemp}` })}
-      ${this._stat({ pos: '1/5', icon: 'mdi:thermometer', name: 'Server temp', value: `${n(E.cpuTemp, 0) ?? '–'}°C`, cls: lvl(n(E.cpuTemp, 0), 70, 85), hold: `more|${E.cpuTemp}` })}
-      ${this._stat({ pos: '2/1', icon: 'mdi:cpu-64-bit', name: 'CPU', value: `${n(E.cpu, 0) ?? '–'}%`, cls: lvl(n(E.cpu, 0), 70, 90), hold: `more|${E.cpu}` })}
-      ${this._stat({ pos: '2/2', icon: 'mdi:memory', name: 'RAM', value: `${n(E.ram, 1) ?? '–'} GB`, cls: lvl(n(E.ram, 1), 12, 14.5), hold: `more|${E.ram}` })}
-      ${this._stat({ pos: '2/3', icon: 'mdi:server-network', name: 'Rack power', value: `${n(E.rack, 0) ?? '–'} W`, cls: 'good', hold: `more|${E.rack}` })}
-      ${this._stat({ pos: '2/4', icon: 'mdi:tablet', name: 'Tablet battery', value: `${n(E.tabletBat, 0) ?? '–'}%`, cls: lvl(100 - (n(E.tabletBat, 0) ?? 100), 75, 90), hold: `more|${E.tabletBat}` })}
-      ${this._stat({ pos: '2/5', icon: 'mdi:water-boiler', name: 'Boiler relay', value: this._st(E.boilerTemp) === 'unavailable' || !this._s(E.boilerTemp) ? 'OFFLINE' : `${n(E.boilerTemp, 0)}°C`, cls: this._st(E.boilerTemp) === 'unavailable' ? 'bad' : 'good', hold: `more|${E.boilerTemp}` })}
+      ${this._sgroup('1', 'mdi:lan', 'Network', [
+        ['mdi:zigbee', 'Zigbee', this._on(E.z2m) ? 'Online' : 'OFFLINE', okc(E.z2m), E.z2m],
+        ['mdi:web', 'Internet', this._on(E.internet) ? 'Online' : 'OFFLINE', okc(E.internet), E.internet],
+        ['mdi:timer-sand', 'Last Zigbee', zb === null ? '–' : `${zb} min`, lvl(zb, 30, 60), E.zbLast],
+        ['mdi:access-point', 'SLZB chip', `${n(E.slzbTemp, 0) ?? '–'}°C`, lvl(n(E.slzbTemp, 0), 60, 75), E.slzbTemp],
+        ['mdi:water-boiler', 'Boiler relay', this._st(E.boilerTemp) === 'unavailable' || !this._s(E.boilerTemp) ? 'OFFLINE' : `${n(E.boilerTemp, 0)}°C`, this._st(E.boilerTemp) === 'unavailable' ? 'bad' : 'good', E.boilerTemp],
+      ])}
+      ${this._sgroup('2', 'mdi:server', 'Server & power', [
+        ['mdi:chip', 'CPU', `${n(E.cpu, 0) ?? '–'}%`, lvl(n(E.cpu, 0), 70, 90), E.cpu],
+        ['mdi:memory', 'RAM', `${n(E.ram, 1) ?? '–'} GB`, lvl(n(E.ram, 1), 12, 14.5), E.ram],
+        ['mdi:thermometer', 'Server temp', `${n(E.cpuTemp, 0) ?? '–'}°C`, lvl(n(E.cpuTemp, 0), 70, 85), E.cpuTemp],
+        ['mdi:server-network', 'Rack', `${n(E.rack, 0) ?? '–'} W`, 'good', E.rack],
+        ['mdi:tablet', 'Tablet', `${n(E.tabletBat, 0) ?? '–'}%`, lvl(100 - (n(E.tabletBat, 0) ?? 100), 75, 90), E.tabletBat],
+      ])}
       <div class="card bats wide" style="grid-row:3;grid-column:1/5"><h3><ha-icon icon="mdi:battery-heart-variant"></ha-icon>Sensor batteries</h3><div class="bl">${batHtml}</div></div>
       ${this._tile({ pos: '3/5', icon: 'mdi:restart', name: 'Restart tablet', state: 'Browser only', tap: `press|${E.tabletRestart}` })}
     </div>`;
@@ -1132,14 +1170,14 @@ class TragakiTabletCard extends HTMLElement {
     const key = `${page}|${this._m ? 'm' : 't'}`;
     if (this._skel !== key || !this.shadowRoot.querySelector('main')) {
       this._skel = key;
-      const head = page === 'home' ? STAGE_HTML : page === 'weather' ? '<div class="wxhero"><div class="wxcopy"></div><div class="wxscene"></div></div>' : '<div class="top"></div>';
+      const head = page === 'home' ? STAGE_HTML : page === 'weather' ? '<div class="wxhero"><div class="wxcopy"></div><div class="wxscene"></div></div>' : '<div class="top phead"></div>';
       this._wxKey = null;
       this.shadowRoot.innerHTML = `<style>${CSS}${this._m ? MCSS : ''}</style>
         <div class="tt ${this._m ? 'm' : ''}"><div class="rail">${this._rail()}</div>
         <main>${head}<div class="body pg-${page}"></div></main></div>`;
     }
     if (page === 'home') this._updateStage();
-    else if (page !== 'weather') this.shadowRoot.querySelector('.top').innerHTML = this._top();
+    else if (page !== 'weather') this.shadowRoot.querySelector('.top').innerHTML = this._phead(page);
     this.shadowRoot.querySelector('.body').innerHTML = page === 'weather' ? this._weather() : body;
     this._renderLog();
     this._fitHeight();
@@ -1220,6 +1258,35 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
+.phead{height:auto!important;min-height:84px;padding:10px 18px!important;gap:14px!important}
+.ph-ico{width:60px;height:60px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ffd2c0,#f29a7c 60%,#c4705a);color:#2a1510;box-shadow:0 0 16px #f29a7c55}
+.ph-ico ha-icon{--mdc-icon-size:34px}
+.ph-t{display:flex;flex-direction:column;min-width:0}
+.ph-t b{font-size:34px;font-weight:800;line-height:1.05;color:#fff}
+.ph-t span{font-size:19px;font-weight:600;color:#cdd3d7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.ph-r .chip{font-size:19px;padding:8px 14px}.ph-r .chip b{font-size:21px}
+.ph-r .chip.okc{color:#7ff0c8;border-color:#2fd3a066}.ph-r .chip.okc ha-icon{color:#7ff0c8}
+.ph-clock{font-size:40px;font-weight:300;color:#fff;letter-spacing:-1px;margin-left:6px}
+.grp{background:linear-gradient(145deg,#272c35,#1a1e25);border:1px solid #ffffff14;box-shadow:-6px -6px 14px #ffffff0b,8px 10px 20px #000000b3,inset 0 1px 0 #ffffff14;border-radius:22px;padding:10px 12px 12px}
+.grp .gt{padding:2px 4px 2px}
+.grp .tile:not(.on){background:#1d2128!important;box-shadow:inset 3px 4px 8px #0009,inset -3px -3px 7px #ffffff0a!important;border-color:transparent!important}
+.grp .tile.on{box-shadow:0 0 18px #f29a7c2e,inset 0 1px 0 #ffffff14!important}
+.grp .gi{gap:10px}
+.hcard.vert .hgrid{grid-template-columns:1fr!important;grid-template-rows:1fr 1fr!important}
+.tt:not(.m) .body .hcard.vert .lmini .ico{width:54px;height:54px}.tt:not(.m) .body .hcard.vert .lmini .ico ha-icon{--mdc-icon-size:32px}.tt:not(.m) .body .hcard.vert .lmini .nm{font-size:24px}.tt:not(.m) .body .hcard.vert .lmini .st{font-size:18px}
+.sggrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.smini{display:flex;flex-direction:column;justify-content:space-between;padding:10px 14px;border-radius:18px;min-width:0;
+  background:#1d2128;box-shadow:inset 3px 4px 8px #0009,inset -3px -3px 7px #ffffff0a;border:1px solid transparent}
+.smini .sh{display:flex;align-items:center;gap:8px;min-width:0}
+.tt .body .smini .ico{width:38px;height:38px;flex:none}.tt .body .smini .ico ha-icon{--mdc-icon-size:22px}
+.smini span{font-size:18px;font-weight:700;color:#e9edf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smini b{font-size:34px;font-weight:800;line-height:1.1}
+.smini.good .ico{background:#1d4d3e;color:#7ff0c8;box-shadow:none}
+.smini.warn{border-color:#f29a7c88}.smini.warn .ico{background:#f29a7c;color:#2a1510}
+.smini.bad{border-color:#ff5a5a;background:linear-gradient(160deg,#5a1a1a,#2a1414)}.smini.bad .ico{background:#ff5a5a;color:#2a0606}
+
 .srow{display:flex;align-items:center;gap:22px;min-width:0}
 .stage-wx{display:flex;align-items:center;justify-content:flex-end;padding-right:24px}
 .swx{display:flex;align-items:center;gap:14px;padding:10px 20px;border-radius:22px;cursor:pointer;
@@ -1643,6 +1710,15 @@ main{flex:1;min-width:0;padding:14px 20px;display:flex;flex-direction:column;gap
 `;
 
 const MCSS = `
+.m .phead{min-height:64px;padding:8px 12px!important;gap:10px!important}
+.m .ph-ico{width:44px;height:44px}.m .ph-ico ha-icon{--mdc-icon-size:26px}
+.m .ph-t b{font-size:24px}.m .ph-t span{font-size:14px}
+.m .ph-r .chip:not(.bad){display:none}.m .ph-clock{font-size:26px}
+.m .sggrid{grid-template-columns:1fr 1fr}
+.m .smini b{font-size:26px}
+.m .body .smini .ico{width:32px;height:32px}.m .body .smini .ico ha-icon{--mdc-icon-size:19px}.m .smini span{font-size:15px}
+.m .grp .gi{grid-template-columns:1fr 1fr!important}
+
 .m .lcard{padding:12px}
 .m .lhead{flex-wrap:wrap}.m .lhead h3{width:100%}
 .m .lbtn:first-of-type{margin-left:0}.m .lbtn{flex:1;justify-content:center}
