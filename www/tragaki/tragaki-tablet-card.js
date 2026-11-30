@@ -1127,7 +1127,7 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div></div>`;
 
 const CSS = `
-.wxhero{flex:none;height:270px;position:relative;display:grid;grid-template-columns:.9fr 1.1fr;border-radius:28px;overflow:hidden;
+.wxhero{flex:none;height:auto;min-height:270px;position:relative;display:grid;grid-template-columns:.9fr 1.1fr;border-radius:28px;overflow:hidden;
   background:linear-gradient(160deg,#2a3042,#191d24 70%);box-shadow:inset 8px 10px 22px #0009,inset -8px -9px 22px #ffffff0b;border:1px solid #ffffff0f}
 .wxcopy{padding:16px 0 14px 30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .wxtemp{font-size:118px;font-weight:300;line-height:.95;letter-spacing:-5px;color:#fff}.wxtemp sup{font-size:60px;vertical-align:top;margin-left:4px}
@@ -1197,9 +1197,9 @@ const CSS = `
 .tt:not(.m) .pg-home .ctl .nm{font-size:21px}.tt:not(.m) .pg-home .ctl .st{font-size:17px}
 .tt:not(.m) .pg-home .btn{height:50px}.tt:not(.m) .pg-home .btn ha-icon{--mdc-icon-size:32px}
 .tt:not(.m) .pg-home .recent .ev{padding:4px 0}
-.stage{--orb-hue:30;--orb-tempo:6s;flex:none;height:284px;position:relative;isolation:isolate;display:grid;grid-template-columns:1.25fr .75fr;border-radius:28px;overflow:hidden;
+.stage{--orb-hue:30;--orb-tempo:6s;flex:none;height:auto;min-height:270px;position:relative;isolation:isolate;display:grid;grid-template-columns:1.25fr .75fr;border-radius:28px;overflow:hidden;
   background:linear-gradient(145deg,#191d24,#242932);box-shadow:inset 8px 10px 22px #0009,inset -8px -9px 22px #ffffff0b;border:1px solid #ffffff0f}
-.stage-copy{padding:14px 0 14px 30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.stage-copy{padding:16px 0 18px 30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .sdate2{font-size:17px;font-weight:600;letter-spacing:.12em;color:#c9d0d4;display:flex;align-items:center;gap:10px}
 .sdate2::before{content:'';width:22px;height:2px;background:#f29a7c;border-radius:2px}
 .clock{font-size:92px;font-weight:300;line-height:.95;letter-spacing:-4px;color:#fff;margin-top:2px}
@@ -1227,7 +1227,7 @@ const CSS = `
 .orb::before,.orb::after{content:'';position:absolute;border-radius:50%;pointer-events:none;border:1px solid transparent}
 .orb::before{inset:6% 10% 16% 6%;border-top-color:#fff9;border-left-color:#fff4;transform:rotate(-14deg)}
 .orb::after{inset:8% 4% 2% 20%;border-bottom-color:#ffead777;border-right-color:#e8e5d850;transform:rotate(15deg)}
-.orb-cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:.04em;color:#d6dce0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.orb-cap{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:.04em;color:#d6dce0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 .stage[data-mood=alert] .orb{outline:2px solid #ff5a5a;outline-offset:12px}
 .stage[data-mood=alert] .orb-cap{color:#ff9a90}
 .stage[data-mood=night] .orb{filter:brightness(.82) saturate(.7)}
@@ -1496,6 +1496,7 @@ const MCSS = `
 .m .wxhero{height:auto;grid-template-columns:1fr;border-radius:22px}
 .m .wxcopy{padding:14px 16px 4px}.m .wxtemp{font-size:76px}.m .wxtemp sup{font-size:38px}.m .wxcond{font-size:24px}
 .m .wxscene{height:150px}
+.wxscene{min-height:240px}
 .m .wxtiles{grid-template-columns:1fr 1fr}
 .m .wxt{aspect-ratio:auto!important;padding:12px 14px}
 .m .wxt .ico{width:40px;height:40px}.m .wxt .ico ha-icon{--mdc-icon-size:24px}.m .wxcomp{width:40px;height:40px}
