@@ -1,0 +1,36 @@
+# Tragaki – Bedtime
+# Managed in GitHub: nikos-pom/tragaki-ha
+
+script:
+  bedtime:
+    alias: Bedtime
+    icon: mdi:bed-clock
+    mode: single
+    sequence:
+      # everything off except the desk and the rack LED
+      - action: homeassistant.turn_off
+        target:
+          entity_id:
+            - switch.home_tv_light_dreamview
+            - switch.switch_livingroom_up
+            - switch.switch_kitchen_left
+            - switch.switch_kitchen_right
+            - light.tragaki_bedroom_fan
+            - switch.tragaki_bedroom_fan_background_light
+            - switch.bedroom_switch_up
+            - light.home_kitchen_light
+            - light.home_tv_light
+            - light.tragaki_outdoor_lights
+        continue_on_error: true
+      # desk: night light (amber 3 %)
+      - action: script.desk_night_light
+        continue_on_error: true
+      # rack LED: amber 20 %
+      - action: light.turn_on
+        target:
+          entity_id: light.rack_led_strip
+        data:
+          rgb_color: [255, 84, 5]
+          brightness_pct: 20
+          transition: 2
+        continue_on_error: true
