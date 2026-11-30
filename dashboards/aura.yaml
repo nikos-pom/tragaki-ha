@@ -1,5 +1,5 @@
 # Tragaki – Aura domu dashboard (managed in GitHub: nikos-pom/tragaki-ha)
-# Card: https://github.com/krystianokris/aura-domu  (installed from the Marketplace)
+# Card: Tragaki variant of Aura domu (heating on the Climate tab) – /local/aura-tragaki/aura-domu-tragaki.js, built by tools/patch_aura.py
 
 kiosk_mode:
   non_admin_settings:
@@ -11,7 +11,7 @@ views:
     path: home
     type: panel
     cards:
-      - type: custom:aura-domu
+      - type: custom:aura-domu-tragaki
         title: Tragaki
         name: ChrisPom
         language: en
@@ -21,7 +21,7 @@ views:
         power_entity: sensor.tragaki_total_power
         idle_animations: 120
         people: false
-        hidden_tabs: [f1, bins, calendar]
+        hidden_tabs: [f1, bins, calendar, heating]
         overview: [lights, climate, energy, security, covers]
 
         rooms:
