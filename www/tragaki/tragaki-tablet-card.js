@@ -753,10 +753,10 @@ class TragakiTabletCard extends HTMLElement {
   _lights() {
     const act = (icon, label, cmd) => `<div class="qact" data-tap="${cmd}"><ha-icon icon="${icon}"></ha-icon><span>${label}</span></div>`;
     return `<div class="grid">
-      ${this._group('Kitchen', 3, '1/4', 1, this._swTile(E.kitchen, 'Kitchen', 'mdi:ceiling-light') + this._dimTile(E.cabinet, 'Cabinet', 'mdi:led-strip') + this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp'))}
-      ${this._group('Bedroom', 2, '4/6', 1, this._dimTile(E.bedroom, 'Bedroom', 'mdi:ceiling-fan-light', 'service|script.turn_on|script.bedroom_light_toggle') + this._swTile(E.closet, 'Closet', 'mdi:wardrobe'))}
+      ${this._group('Kitchen', 2, '1/3', 1, this._swTile(E.kitchen, 'Kitchen', 'mdi:ceiling-light') + this._dimTile(E.cabinet, 'Cabinet', 'mdi:led-strip'))}
+      ${this._group('Bedroom', 2, '3/5', 1, this._dimTile(E.bedroom, 'Bedroom', 'mdi:ceiling-fan-light', 'service|script.turn_on|script.bedroom_light_toggle') + this._swTile(E.closet, 'Closet', 'mdi:wardrobe'))}
       ${this._group('Living room', 3, '1/5', 2, this._swTile(E.living, 'Living room', 'mdi:lightbulb') + this._dimTile(E.desk, 'Desk', 'mdi:desk-lamp') + this._dimTile(E.tv, 'TV light', 'mdi:television-ambient-light', '', E.dreamview))}
-      ${this._group('Outside', 1, '5/6', 2, this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
+      ${this._group('Outside', 1, '5/6', '1/3', this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp') + this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
       <div class="grp wide" style="grid-row:3;grid-column:1/6"><div class="gt">Quick actions</div><div class="acts">
         ${act('mdi:lightbulb-group', 'All lights on', 'service|script.turn_on|script.all_lights_on')}
         ${act('mdi:lightbulb-group-off', 'All lights off', 'service|script.turn_on|script.all_lights_off')}
