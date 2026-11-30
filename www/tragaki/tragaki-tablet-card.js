@@ -731,13 +731,14 @@ class TragakiTabletCard extends HTMLElement {
   }
 
   // ---------- LIGHTS ----------
-  _dimTile(id, name, icon, tap) {
+  _dimTile(id, name, icon, tap, extra) {
     const s = this._s(id); const unav = !s || s.state === 'unavailable';
     const on = id === E.bedroom ? (s?.state === 'on' || this._on(E.bedroomTop)) : s?.state === 'on';
     const pct = on && s.attributes.brightness ? Math.round(s.attributes.brightness / 2.55) : 0;
     return `<div class="tile dimm ${on ? 'on' : unav ? 'unav' : ''}">
       <div class="hd" data-tap="${tap || `toggle|${id}`}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
-      <div><div class="nm">${esc(name)}</div><div class="st">${unav ? 'Unavailable' : on ? 'On' : 'Off'}</div></div></div>
+      <div><div class="nm">${esc(name)}</div><div class="st">${unav ? 'Unavailable' : on ? 'On' : 'Off'}</div></div>
+      ${extra ? `<div class="dvbtn ${this._on(extra) ? 'on' : ''}" data-tap="toggle|${extra}" data-hold="more|${extra}"><ha-icon icon="mdi:television-shimmer"></ha-icon><span>DreamView</span></div>` : ''}</div>
       <div class="slider" data-slider="${id}"><div class="fill" style="width:${pct}%"></div><span class="val">${on ? pct + '%' : 'Off'}</span></div></div>`;
   }
   _swTile(id, name, icon, tap) {
@@ -754,7 +755,7 @@ class TragakiTabletCard extends HTMLElement {
     return `<div class="grid">
       ${this._group('Kitchen', 3, '1/4', 1, this._swTile(E.kitchen, 'Kitchen', 'mdi:ceiling-light') + this._dimTile(E.cabinet, 'Cabinet', 'mdi:led-strip') + this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp'))}
       ${this._group('Bedroom', 2, '4/6', 1, this._dimTile(E.bedroom, 'Bedroom', 'mdi:ceiling-fan-light', 'service|script.turn_on|script.bedroom_light_toggle') + this._swTile(E.closet, 'Closet', 'mdi:wardrobe'))}
-      ${this._group('Living room', 4, '1/5', 2, this._swTile(E.living, 'Living room', 'mdi:lightbulb') + this._dimTile(E.desk, 'Desk', 'mdi:desk-lamp') + this._dimTile(E.tv, 'TV light', 'mdi:television-ambient-light') + this._swTile(E.dreamview, 'DreamView', 'mdi:television-shimmer'))}
+      ${this._group('Living room', 3, '1/5', 2, this._swTile(E.living, 'Living room', 'mdi:lightbulb') + this._dimTile(E.desk, 'Desk', 'mdi:desk-lamp') + this._dimTile(E.tv, 'TV light', 'mdi:television-ambient-light', '', E.dreamview))}
       ${this._group('Outside', 1, '5/6', 2, this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
       <div class="grp wide" style="grid-row:3;grid-column:1/6"><div class="gt">Quick actions</div><div class="acts">
         ${act('mdi:lightbulb-group', 'All lights on', 'service|script.turn_on|script.all_lights_on')}
@@ -1258,6 +1259,13 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
+.dimm .hd{position:relative}
+.dvbtn{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:14px;cursor:pointer;
+  background:#1d2128;box-shadow:inset 2px 3px 6px #0009,inset -2px -2px 5px #ffffff0a;border:1px solid transparent;color:#cdd3d7}
+.dvbtn ha-icon{--mdc-icon-size:28px}.dvbtn span{font-size:13px;font-weight:700}
+.dvbtn.on{background:linear-gradient(145deg,#4a3029,#2a2024);border-color:#f29a7c99;color:#ffd9ca;box-shadow:0 0 12px #f29a7c44}
+.dvbtn.on ha-icon{color:#f6ab8e}
+
 .phead{height:auto!important;min-height:84px;padding:10px 18px!important;gap:14px!important}
 .ph-ico{width:60px;height:60px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#ffd2c0,#f29a7c 60%,#c4705a);color:#2a1510;box-shadow:0 0 16px #f29a7c55}
