@@ -4,7 +4,7 @@
  * Install: /homeassistant/www/tragaki/tragaki-tablet-card.js
  * Resource: /local/tragaki/tragaki-tablet-card.js?v=1  (JavaScript module)
  */
-const TT_VERSION = '3.1.0';
+const TT_VERSION = '3.2.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left',
@@ -107,6 +107,7 @@ const TABS = [
   ['cameras', 'mdi:cctv', 'Cameras'],
   ['alarm', 'mdi:shield-home', 'Alarm'],
   ['climate', 'mdi:thermostat', 'Climate'],
+  ['weather', 'mdi:weather-partly-cloudy', 'Weather'],
   ['energy', 'mdi:lightning-bolt', 'Energy'],
   ['system', 'mdi:server', 'System'],
 ];
@@ -145,6 +146,7 @@ class TragakiTabletCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (this._config.page === 'weather' && !this._hourUnsub) this._subHourly();
     if (this._drag) return;
     const scrolledNow = this._touching && (this._scrollT || 0) > (this._touchStart || 0);
     const busy = scrolledNow || Date.now() - (this._scrollT || 0) < 1200;
@@ -171,11 +173,26 @@ class TragakiTabletCard extends HTMLElement {
     this._camLast = Date.now();
     this._camTimer = setInterval(() => this._camTick(), 2000);
     requestAnimationFrame(() => this._fitHeight());
+    if (this._config.page === 'weather') this._subHourly();
     this._resize = () => { if (this._isMobile() !== this._m) { this._sig = null; if (this._hass) this.hass = this._hass; } this._fitHeight(); };
     window.addEventListener('resize', this._resize);
   }
 
+  async _subHourly() {
+    if (this._hourUnsub || this._hourBusy || !this._hass?.connection) return;
+    this._hourBusy = true;
+    try {
+      this._hourUnsub = await this._hass.connection.subscribeMessage((msg) => {
+        this._fcH = msg.forecast || [];
+        if (this._config.page === 'weather') { this._sig = null; this.hass = this._hass; }
+      }, { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: E.weather });
+    } catch (e) { this._hourUnsub = null; }
+    this._hourBusy = false;
+  }
+  _unsubHourly() { if (this._hourUnsub) { try { this._hourUnsub(); } catch (e) { /* ignore */ } this._hourUnsub = null; } }
+
   disconnectedCallback() {
+    this._unsubHourly();
     clearInterval(this._timer); clearInterval(this._logTimer); clearInterval(this._camTimer);
     window.removeEventListener('resize', this._resize);
   }
@@ -396,6 +413,13 @@ class TragakiTabletCard extends HTMLElement {
   }
 
   _navigate(page) {
+    const internal = ['weather'];
+    if (internal.includes(page) || (this._config.page !== page && location.pathname === `${this._config.base}/${page}`)) {
+      this._config = Object.assign({}, this._config, { page });
+      this._sig = null; this._skel = null; if (this._hass) this.hass = this._hass;
+      if (page === 'weather') this._subHourly(); else this._unsubHourly();
+      return;
+    }
     const path = this._config.nav[page] || `${this._config.base}/${page}`;
     if (location.pathname === path) return;
     history.pushState(null, '', path);
@@ -797,6 +821,118 @@ class TragakiTabletCard extends HTMLElement {
     return `<div class="camgrid">${tiles}${fullHtml}${paused}</div>`;
   }
 
+
+  // ---------- WEATHER (Aura-style drawn scene) ----------
+  _compass(b) {
+    const d = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return isNaN(b) ? '–' : d[Math.round(((b % 360) + 360) % 360 / 45) % 8];
+  }
+  _beaufort(k) {
+    const t = [[1, 'Calm'], [6, 'Light air'], [12, 'Light breeze'], [20, 'Gentle breeze'], [29, 'Moderate breeze'], [39, 'Fresh breeze'], [50, 'Strong breeze'], [62, 'Near gale'], [75, 'Gale'], [89, 'Strong gale'], [999, 'Storm']];
+    return isNaN(k) ? '' : t.find(([m]) => k < m)[1];
+  }
+  _wxScene() {
+    const w = this._st(E.weather) || 'cloudy';
+    const day = this._st(E.sun) === 'above_horizon';
+    const cc = parseFloat(this._a(E.weather, 'cloud_coverage'));
+    const wind = parseFloat(this._a(E.weather, 'wind_speed')) || 0;
+    const rain = ['rainy', 'pouring', 'lightning-rainy', 'snowy-rainy', 'hail'].includes(w);
+    const storm = ['lightning', 'lightning-rainy'].includes(w);
+    const fog = w === 'fog';
+    const nClouds = rain || ['cloudy', 'fog'].includes(w) ? 4 : isNaN(cc) ? (w === 'partlycloudy' ? 2 : 0) : Math.min(4, Math.round(cc / 25));
+    const lit = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.tv, E.entrance].some((id) => this._on(id));
+    const smoke = this._on(E.burner);
+    const windy = wind >= 30;
+    const key = [w, day, nClouds, windy, lit, smoke].join('|');
+    if (key === this._wxKey) return null;
+    this._wxKey = key;
+    const cloud = (x, y, sc, dur, delay) => `<g class="wx-cloud" style="animation-duration:${dur}s;animation-delay:-${delay}s"><path transform="translate(${x} ${y}) scale(${sc})" d="M10 40 a18 18 0 0 1 8-34 a24 24 0 0 1 44-6 a20 20 0 0 1 30 18 a14 14 0 0 1-4 22 z"/></g>`;
+    const clouds = [cloud(150, 30, 1.1, 90, 10), cloud(330, 12, 1.4, 120, 50), cloud(470, 46, 0.9, 100, 80), cloud(40, 70, 0.8, 140, 30)].slice(0, nClouds).join('');
+    const tree = (x, y, h) => `<g class="wx-tree ${windy ? 'sway' : ''}" style="transform-origin:${x}px ${y}px"><path d="M${x} ${y} v-${h * 0.45} M${x - h * 0.22} ${y - h * 0.4} L${x} ${y - h} L${x + h * 0.22} ${y - h * 0.4} Z"/></g>`;
+    let sky = '';
+    if (day && !rain && nClouds < 4) sky += `<g class="wx-sunrays"><circle cx="520" cy="54" r="22"/><path d="M520 18v-10M520 90v10M484 54h-10M556 54h10M495 29l-7-7M545 79l7 7M545 29l7-7M495 79l-7 7"/></g>`;
+    if (!day && !rain) sky += `<path class="wx-moon" d="M528 34 a24 24 0 1 0 18 40 a19 19 0 1 1 -18 -40z"/>` +
+      (nClouds < 3 ? Array.from({ length: 14 }, (_, i) => `<circle class="wx-star" cx="${30 + (i * 83) % 560}" cy="${12 + (i * 37) % 90}" r="${1 + (i % 3) * 0.6}" style="animation-delay:-${(i * 0.7) % 5}s"/>`).join('') : '');
+    const rainLines = rain ? `<g class="wx-rain">${Array.from({ length: 34 }, (_, i) => `<line x1="${(i * 41) % 600}" y1="${(i * 23) % 120}" x2="${(i * 41) % 600 - 6}" y2="${(i * 23) % 120 + 16}" style="animation-delay:-${(i * 0.13) % 1.1}s"/>`).join('')}</g>` : '';
+    const windLines = windy && !rain ? `<g class="wx-wind"><path d="M40 120 h90 q14 0 14 -10" /><path d="M200 150 h120 q12 0 12 8"/><path d="M90 175 h70"/></g>` : '';
+    const fogLines = fog ? `<g class="wx-fog"><path d="M0 150 h600"/><path d="M30 170 h540"/><path d="M0 190 h600"/></g>` : '';
+    return `<svg class="wx-svg ${storm ? 'storm' : ''}" viewBox="0 0 600 240" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      ${sky}${clouds}${windLines}
+      <path class="wx-hill" d="M0 214 C120 196 220 202 330 192 S520 184 600 196"/>
+      <path class="wx-hill b" d="M0 230 C160 220 300 226 420 218 S560 214 600 220"/>
+      ${tree(70, 214, 70)}${tree(112, 212, 50)}${tree(560, 200, 62)}
+      <g class="wx-house"><path d="M372 196 v-52 h92 v52"/><path d="M362 148 L418 104 L474 148"/><path d="M446 126 v-18 h10 v26"/>
+        <rect class="wx-win ${lit ? 'lit' : ''}" x="386" y="160" width="22" height="20" rx="2"/><path d="M397 160v20M386 170h22"/>
+        <path d="M428 196 v-30 h20 v30"/></g>
+      ${smoke ? '<g class="wx-smoke"><circle cx="451" cy="98" r="5"/><circle cx="457" cy="84" r="7"/><circle cx="452" cy="66" r="9"/></g>' : ''}
+      ${fogLines}${rainLines}${storm ? '<path class="wx-bolt" d="M250 40 l-18 38 h16 l-12 34 l30 -44 h-16 l12 -28z"/>' : ''}
+    </svg>`;
+  }
+  _weather() {
+    const a = this.shadowRoot.querySelector('.wxhero');
+    const w = this._st(E.weather) || 'cloudy';
+    const at = (k) => this._a(E.weather, k);
+    const t = at('temperature');
+    const now = new Date();
+    const today = (this._a(E.forecast, 'forecast') || []).find((f) => new Date(f.datetime).toDateString() === now.toDateString());
+    if (a) {
+      const sc = this._wxScene();
+      if (sc !== null) a.querySelector('.wxscene').innerHTML = sc;
+      const chip = (i, txt) => `<span class="chip"><ha-icon icon="${i}"></ha-icon>${txt}</span>`;
+      a.querySelector('.wxcopy').innerHTML = `
+        <span class="sdate2">${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}</span>
+        <div class="wxtemp">${t !== undefined ? Math.round(t) : '–'}<sup>°</sup></div>
+        <div class="wxcond">${WX_NAME[w] || w}</div>
+        <div class="chips">
+          ${today ? chip('mdi:thermometer-lines', `<b>${Math.round(today.temperature)}°</b><i>${today.templow !== undefined ? Math.round(today.templow) + '°' : ''}</i>`) : ''}
+          ${chip('mdi:water-percent', `${at('humidity') ?? '–'}%`)}
+          ${chip('mdi:weather-windy', `${at('wind_speed') !== undefined ? Math.round(at('wind_speed')) : '–'} km/h`)}
+        </div>`;
+    }
+    // tiles
+    const ws = parseFloat(at('wind_speed')), wb = parseFloat(at('wind_bearing'));
+    const rise = this._a(E.sun, 'next_rising'), set = this._a(E.sun, 'next_setting');
+    const nextSun = rise && set ? (new Date(rise) < new Date(set) ? ['Sunrise', rise] : ['Sunset', set]) : null;
+    const row = (k, v) => `<div class="wxrow"><span>${k}</span><b>${v}</b></div>`;
+    const tile = (icon, name, big, rows, extra = '') => `<div class="tile wxt"><div class="hd"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div><div class="nm">${name}</div>${extra}</div>
+      <div class="big">${big}</div>${rows}</div>`;
+    const compass = isNaN(wb) ? '' : `<svg class="wxcomp" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26"/><path d="M30 6v5M30 49v5M6 30h5M49 30h5"/>
+      <g transform="rotate(${wb + 180} 30 30)"><path class="arr" d="M30 12 L37 34 L30 29 L23 34 Z"/></g></svg>`;
+    const tiles = `<div class="wxtiles">
+      ${tile('mdi:weather-windy', 'Wind', `${isNaN(ws) ? '–' : Math.round(ws)} <small>km/h</small>`, row('From', `${this._compass(wb)} (${isNaN(wb) ? '–' : Math.round(wb)}°)`) + row('Feels', this._beaufort(ws)), compass)}
+      ${tile('mdi:water-percent', 'Humidity', `${at('humidity') ?? '–'}<small>%</small>`, row('Dew point', `${at('dew_point') ?? '–'}°`) + row('Clouds', `${at('cloud_coverage') !== undefined ? Math.round(at('cloud_coverage')) : '–'}%`))}
+      ${tile('mdi:gauge', 'Pressure', `${at('pressure') !== undefined ? Math.round(at('pressure')) : '–'} <small>hPa</small>`, row('UV index', at('uv_index') ?? '–') + row('Source', 'met.no'))}
+      ${tile('mdi:weather-sunset', 'Sun', nextSun ? `<small>${nextSun[0]}</small> ${hhmm(new Date(nextSun[1]))}` : '–', row('Sunrise', rise ? hhmm(new Date(rise)) : '–') + row('Sunset', set ? hhmm(new Date(set)) : '–'))}
+    </div>`;
+    // hourly (every 2 h, next 24 h)
+    const hrs = (this._fcH || []).filter((f) => new Date(f.datetime) >= new Date(now - 3600e3)).filter((_, i) => i % 2 === 0).slice(0, 12);
+    let hourly = '<div class="wxwait">Loading the hourly forecast…</div>';
+    if (hrs.length) {
+      const temps = hrs.map((f) => f.temperature);
+      const lo = Math.min(...temps) - 1, hi = Math.max(...temps) + 1;
+      const pts = hrs.map((f, i) => [((i + 0.5) / hrs.length) * 1000, 70 - ((f.temperature - lo) / (hi - lo || 1)) * 56]);
+      const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+      hourly = `<svg class="wxchart" viewBox="0 0 1000 80" preserveAspectRatio="none"><defs><linearGradient id="wxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29a7c" stop-opacity=".35"/><stop offset="1" stop-color="#f29a7c" stop-opacity="0"/></linearGradient></defs>
+        <path d="${line} L${pts[pts.length - 1][0]} 80 L${pts[0][0]} 80 Z" fill="url(#wxg)"/><path d="${line}" fill="none" stroke="#f29a7c" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+        <div class="wxhours" style="grid-template-columns:repeat(${hrs.length},1fr)">${hrs.map((f, i) => `<div class="wxh ${i === 0 ? 'wxnow' : ''}">
+          <span>${i === 0 ? 'Now' : hhmm(new Date(f.datetime))}</span><ha-icon icon="mdi:${WX_ICON[f.condition] || 'weather-cloudy'}"></ha-icon><b>${Math.round(f.temperature)}°</b>
+          ${f.precipitation > 0 ? `<i>${f.precipitation} mm</i>` : `<i class="w">${Math.round(f.wind_speed)} km/h</i>`}</div>`).join('')}</div>`;
+    }
+    // next days
+    const days = (this._a(E.forecast, 'forecast') || []).slice(0, 5);
+    const all = days.flatMap((d) => [d.temperature, d.templow ?? d.temperature]);
+    const dmin = Math.min(...all), dmax = Math.max(...all);
+    const dayRows = days.map((d) => {
+      const lo = d.templow ?? d.temperature, l = ((lo - dmin) / (dmax - dmin || 1)) * 100, r = ((d.temperature - dmin) / (dmax - dmin || 1)) * 100;
+      const name = new Date(d.datetime).toDateString() === now.toDateString() ? 'Today' : new Date(d.datetime).toLocaleDateString('en-GB', { weekday: 'short' });
+      return `<div class="wxd"><span class="dn">${name}</span><ha-icon icon="mdi:${WX_ICON[d.condition] || 'weather-cloudy'}"></ha-icon>
+        <span class="lo">${Math.round(lo)}°</span><div class="rng"><i style="left:${l}%;width:${Math.max(4, r - l)}%"></i></div><span class="hi">${Math.round(d.temperature)}°</span></div>`;
+    }).join('');
+    return `${tiles}<div class="wxbottom">
+      <div class="card wxhourly"><h3><ha-icon icon="mdi:clock-outline"></ha-icon>Next hours</h3>${hourly}</div>
+      <div class="card wxdays"><h3><ha-icon icon="mdi:calendar-week"></ha-icon>Next days</h3>${dayRows}</div></div>`;
+  }
+
   _placeholder() {
     const old = this._config.old?.[this._config.page];
     return `<div class="soon"><ha-icon icon="mdi:hammer-wrench"></ha-icon><b>${esc(this._config.page)}</b><span>New design coming soon</span>
@@ -901,20 +1037,21 @@ class TragakiTabletCard extends HTMLElement {
     this._m = this._isMobile();
     const page = this._config.page;
     const pages = { home: () => this._home(), lights: () => this._lights(), cameras: () => this._cameras(), alarm: () => this._alarmPage(),
-      climate: () => this._climatePage(), energy: () => this._energy(), system: () => this._system() };
+      climate: () => this._climatePage(), energy: () => this._energy(), system: () => this._system(), weather: () => '' };
     const body = (pages[page] || (() => this._placeholder()))();
     // skeleton is built once per page/layout, so the orb animation never restarts
     const key = `${page}|${this._m ? 'm' : 't'}`;
     if (this._skel !== key || !this.shadowRoot.querySelector('main')) {
       this._skel = key;
-      const head = page === 'home' ? STAGE_HTML : '<div class="top"></div>';
+      const head = page === 'home' ? STAGE_HTML : page === 'weather' ? '<div class="wxhero"><div class="wxcopy"></div><div class="wxscene"></div></div>' : '<div class="top"></div>';
+      this._wxKey = null;
       this.shadowRoot.innerHTML = `<style>${CSS}${this._m ? MCSS : ''}</style>
         <div class="tt ${this._m ? 'm' : ''}"><div class="rail">${this._rail()}</div>
         <main>${head}<div class="body pg-${page}"></div></main></div>`;
     }
     if (page === 'home') this._updateStage();
-    else this.shadowRoot.querySelector('.top').innerHTML = this._top();
-    this.shadowRoot.querySelector('.body').innerHTML = body;
+    else if (page !== 'weather') this.shadowRoot.querySelector('.top').innerHTML = this._top();
+    this.shadowRoot.querySelector('.body').innerHTML = page === 'weather' ? this._weather() : body;
     this._renderLog();
     this._fitHeight();
   }
@@ -990,6 +1127,56 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div></div>`;
 
 const CSS = `
+.wxhero{flex:none;height:270px;position:relative;display:grid;grid-template-columns:.9fr 1.1fr;border-radius:28px;overflow:hidden;
+  background:linear-gradient(160deg,#2a3042,#191d24 70%);box-shadow:inset 8px 10px 22px #0009,inset -8px -9px 22px #ffffff0b;border:1px solid #ffffff0f}
+.wxcopy{padding:16px 0 14px 30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.wxtemp{font-size:118px;font-weight:300;line-height:.95;letter-spacing:-5px;color:#fff}.wxtemp sup{font-size:60px;vertical-align:top;margin-left:4px}
+.wxcond{font-size:34px;font-weight:600;color:#eef0f2;margin:2px 0 8px}
+.wxscene{position:relative;min-width:0}
+.wx-svg{position:absolute;right:0;bottom:0;width:100%;height:100%;stroke:#b9c2c7;stroke-width:2}
+.wx-hill{stroke-opacity:.8}.wx-hill.b{stroke-opacity:.4}
+.wx-house path,.wx-house rect{stroke:#d8dde1}
+.wx-win{fill:#2c323c}.wx-win.lit{fill:#f29a7c;stroke:#ffd2c0;filter:drop-shadow(0 0 10px #f29a7c)}
+.wx-cloud{animation:wxdrift linear infinite}.wx-cloud path{fill:#1f242d;stroke:#c9d0d4}
+@keyframes wxdrift{0%{transform:translateX(-30px)}50%{transform:translateX(30px)}100%{transform:translateX(-30px)}}
+.wx-sunrays{stroke:#f6ab8e;transform-box:fill-box;transform-origin:center;animation:orbit 50s linear infinite}.wx-sunrays circle{fill:#f29a7c33}
+.wx-moon{fill:#e9edf033;stroke:#e9edf0}
+.wx-star{fill:#fff;stroke:none;animation:twinkle 4s ease-in-out infinite}
+.wx-tree.sway{animation:wxsway 3.2s ease-in-out infinite}
+@keyframes wxsway{50%{transform:rotate(4deg)}}
+.wx-wind path{stroke:#8cc8ff;stroke-opacity:.6;stroke-dasharray:60 400;animation:wxwind 3s linear infinite}
+@keyframes wxwind{from{stroke-dashoffset:120}to{stroke-dashoffset:-340}}
+.wx-rain line{stroke:#8cc8ff;stroke-opacity:.7;animation:wxrain 1.1s linear infinite}
+@keyframes wxrain{from{transform:translateY(-40px);opacity:0}20%{opacity:1}to{transform:translateY(120px);opacity:0}}
+.wx-fog path{stroke:#cdd3d7;stroke-opacity:.35;stroke-width:6;stroke-dasharray:40 18;animation:wxwind 9s linear infinite}
+.wx-smoke circle{fill:#cdd3d722;stroke:#cdd3d7;stroke-opacity:.6;animation:wxsmoke 4s ease-in-out infinite}
+.wx-smoke circle:nth-child(2){animation-delay:-1.3s}.wx-smoke circle:nth-child(3){animation-delay:-2.6s}
+@keyframes wxsmoke{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+.wx-bolt{fill:#ffe08a;stroke:#ffe08a;opacity:0;animation:flash 6s infinite}
+.pg-weather{gap:14px}
+.wxtiles{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.wxt{padding:14px 18px;cursor:default}
+.wxt .hd{display:flex;align-items:center;gap:12px}
+.wxt .ico{width:52px;height:52px}.wxt .ico ha-icon{--mdc-icon-size:32px}
+.wxt .nm{margin-top:0;font-size:22px}
+.wxt .big{font-size:40px;font-weight:800;margin:8px 0 4px;white-space:nowrap}.wxt .big small{font-size:20px;color:#cdd3d7;font-weight:600}
+.wxrow{display:flex;justify-content:space-between;font-size:18px;padding:3px 0;border-top:1px solid #ffffff12;color:#cdd3d7}.wxrow b{color:#fff}
+.wxcomp{margin-left:auto;width:52px;height:52px;stroke:#b9c2c7;stroke-width:1.5;fill:none}.wxcomp .arr{fill:#f29a7c;stroke:#f29a7c}
+.wxbottom{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.wxhourly,.wxdays{display:flex;flex-direction:column;min-height:0}
+.wxchart{width:100%;height:70px;flex:none}
+.wxhours{display:grid;flex:1;min-height:0}
+.wxh{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding-top:4px;border-radius:14px}
+.wxh.wxnow{background:#ffffff0d}
+.wxh span{font-size:15px;color:#cdd3d7;font-weight:600}.wxh ha-icon{--mdc-icon-size:30px;color:#f6ab8e}
+.wxh b{font-size:22px;font-weight:800}.wxh i{font-style:normal;font-size:13px;color:#8cc8ff}.wxh i.w{color:#9aa4aa}
+.wxwait{flex:1;display:flex;align-items:center;justify-content:center;font-size:20px;color:#b9c2c7}
+.wxd{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #ffffff12;font-size:21px}
+.wxd .dn{width:62px;font-weight:700}.wxd ha-icon{--mdc-icon-size:30px;color:#f6ab8e}
+.wxd .lo{width:40px;text-align:right;color:#b9c2c7}.wxd .hi{width:40px;font-weight:800}
+.wxd .rng{flex:1;height:10px;border-radius:5px;background:#2c323c;position:relative}
+.wxd .rng i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#8cc8ff,#f29a7c)}
+
 .thermo .tb .tgt{flex-direction:column;align-items:center;gap:6px}
 .thermo .tb .tr{margin-top:0}
 .gauge{position:relative;width:176px;height:176px;flex:none}
@@ -1068,7 +1255,7 @@ img.nopic{opacity:.25}
 .camfull .cb{right:16px;top:16px}
 .campause{position:absolute;inset:0;z-index:6;border-radius:22px;background:rgba(10,9,8,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;font-size:28px;font-weight:700;color:#e9edf0}
 .campause ha-icon{--mdc-icon-size:96px;color:#f6ab8e}
-.tab{height:88px}
+.tab{height:82px}.tab ha-icon{--mdc-icon-size:42px}
 
 
 .saver{position:relative;overflow:hidden}
@@ -1306,6 +1493,17 @@ main{flex:1;min-width:0;padding:14px 20px;display:flex;flex-direction:column;gap
 `;
 
 const MCSS = `
+.m .wxhero{height:auto;grid-template-columns:1fr;border-radius:22px}
+.m .wxcopy{padding:14px 16px 4px}.m .wxtemp{font-size:76px}.m .wxtemp sup{font-size:38px}.m .wxcond{font-size:24px}
+.m .wxscene{height:150px}
+.m .wxtiles{grid-template-columns:1fr 1fr}
+.m .wxt{aspect-ratio:auto!important;padding:12px 14px}
+.m .wxt .ico{width:40px;height:40px}.m .wxt .ico ha-icon{--mdc-icon-size:24px}.m .wxcomp{width:40px;height:40px}
+.m .wxt .big{font-size:30px}.m .wxt .nm{font-size:18px}.m .wxrow{font-size:15px}
+.m .wxbottom{grid-template-columns:1fr}
+.m .wxhourly{overflow-x:auto}.m .wxhours{min-width:640px}.m .wxchart{min-width:640px}
+.m .wxd{font-size:18px}
+
 .m .stage{height:auto;grid-template-columns:1fr 120px;border-radius:22px}
 .m .stage-copy{padding:14px 0 14px 16px}
 .m .sdate2{font-size:13px}.m .clock{font-size:60px;letter-spacing:-2px}
