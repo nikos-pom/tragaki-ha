@@ -12,6 +12,10 @@ const E = {
   bedroom: 'light.tragaki_bedroom_fan',
   bedroomTop: 'switch.tragaki_bedroom_fan_background_light',
   closet: 'switch.bedroom_switch_up',
+  printPlug: 'switch.workshop_plug_3d_printer',
+  printStatus: 'sensor.workshop_chris_pom_3d_printer_print_status',
+  printProgress: 'sensor.workshop_chris_pom_3d_printer_print_progress',
+  printRemain: 'sensor.workshop_chris_pom_3d_printer_remaining_time',
   cabinet: 'light.home_kitchen_light',
   desk: 'light.home_desk_light',
   tv: 'light.home_tv_light',
@@ -538,6 +542,36 @@ class TragakiTabletCard extends HTMLElement {
       <div class="btns"><div class="btn gbtn" data-tap="service|script.turn_on|${E.garage}"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Press</span></div></div></div>`;
   }
 
+  _workCard() {
+    // Garage
+    const gRun = this._st(E.garage) === 'on';
+    const gLast = this._a(E.garage, 'last_triggered');
+    const gSt = gRun ? 'Pressing…' : gLast ? `Last ${hhmm(new Date(gLast))}` : 'Like the remote';
+    // 3D printer
+    const plug = this._on(E.printPlug);
+    const ps = this._st(E.printStatus);
+    const pct = this._num(E.printProgress, 0);
+    const rem = parseFloat(this._st(E.printRemain));
+    const remTxt = isNaN(rem) || rem <= 0 ? '' : rem >= 1 ? ` · ${Math.floor(rem)}h${String(Math.round((rem % 1) * 60)).padStart(2, '0')}` : ` · ${Math.round(rem * 60)}m`;
+    const printing = ['running', 'prepare', 'pause'].includes(ps);
+    const pSt = !plug ? 'Off' : !this._s(E.printStatus) || ps === 'unavailable' ? 'Starting…'
+      : printing ? `${ps === 'pause' ? 'Paused' : 'Printing'} ${pct ?? 0}%${remTxt}` : ps === 'finish' ? 'Finished' : ps === 'failed' ? 'Failed' : 'Idle';
+    const prog = printing ? `<div class="pbar"><i style="width:${pct ?? 0}%"></i></div>` : '';
+    return `<div class="card lcard ccard wide" style="grid-row:3;grid-column:4/6">
+      <div class="lhead"><h3><ha-icon icon="mdi:hammer-wrench"></ha-icon>Garage & workshop</h3></div>
+      <div class="lgrid hgrid">
+        <div class="cmini ${gRun ? 'blue moving' : ''}">
+          <div class="ch" data-hold="more|${E.garage}"><div class="ico"><ha-icon icon="mdi:garage-variant"></ha-icon></div>
+            <div class="lt"><div class="nm">Garage</div><div class="st">${esc(gSt)}</div></div></div>
+          <div class="cbtns"><div class="btn cb2" data-tap="service|script.turn_on|${E.garage}"><ha-icon icon="mdi:gesture-tap-button"></ha-icon>&nbsp;Press</div></div></div>
+        <div class="cmini ${printing ? 'blue' : plug ? 'pon' : ''}">
+          <div class="ch" data-tap="more|${E.printStatus}" data-hold="more|${E.printStatus}"><div class="ico"><ha-icon icon="mdi:printer-3d-nozzle"></ha-icon></div>
+            <div class="lt"><div class="nm">3D printer</div><div class="st">${esc(pSt)}</div></div></div>
+          ${prog}
+          <div class="cbtns"><div class="btn cb2 ${plug ? 'pwr-on' : ''}" data-hold="toggle|${E.printPlug}"><ha-icon icon="mdi:power"></ha-icon>&nbsp;${plug ? 'On' : 'Off'}</div></div></div>
+      </div></div>`;
+  }
+
   _coverCard() {
     const mini = (id, name, icon, btns) => {
       const st = this._st(id);
@@ -614,8 +648,8 @@ class TragakiTabletCard extends HTMLElement {
       ${this._heatCard(temp, target, sys, burner)}
       ${this._coverCard()}
       ${this._tile({ pos: '3/1', icon: alIcon, name: 'Alarm', state: ALARM_NAME[al] || al, cls: alCls, tap: 'nav|alarm' })}
-      ${this._garage('3/5')}
-      <div class="card recent wide" style="grid-row:3;grid-column:2/5"><h3><ha-icon icon="mdi:history"></ha-icon>Recently at home</h3><div id="log"></div></div>
+      ${this._workCard()}
+      <div class="card recent wide" style="grid-row:3;grid-column:2/4"><h3><ha-icon icon="mdi:history"></ha-icon>Recently at home</h3><div id="log"></div></div>
     </div>`;
   }
 
@@ -1182,6 +1216,11 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div></div>`;
 
 const CSS = `
+.pbar{height:8px;border-radius:4px;background:#2c323c;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#8cc8ff,#f29a7c);border-radius:4px}
+.cmini.pon{border-color:#f29a7c55}
+.tt .body .btn.cb2.pwr-on{background:linear-gradient(145deg,#4a3029,#2a2024);border-color:#f29a7c99;color:#ffd9ca}
+.tt .body .btn.cb2.pwr-on ha-icon{color:#f6ab8e}
+
 .cmini{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:18px;min-width:0;min-height:0;overflow:hidden;
   background:#1d2128;box-shadow:inset 3px 4px 8px #0009,inset -3px -3px 7px #ffffff0a;border:1px solid transparent}
 .cmini .ch{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
