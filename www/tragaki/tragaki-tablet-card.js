@@ -1169,7 +1169,7 @@ class TragakiTabletCard extends HTMLElement {
     st.style.setProperty('--orb-hue', m.hue);
     st.style.setProperty('--orb-tempo', `${m.tempo}s`);
     const orb = st.querySelector('.orb');
-    orb.dataset.tap = m.mood === 'alert' ? 'nav|alarm' : 'nav|climate';
+    orb.dataset.tap = 'nav|alarm';
     st.querySelector('.orb-cap').textContent = m.caption;
     const now = new Date();
     this._minute = hhmm(now);
@@ -1186,24 +1186,24 @@ class TragakiTabletCard extends HTMLElement {
     const days = fc.map((f) => chip(`mdi:${WX_ICON[f.condition] || 'weather-cloudy'}`,
       `${new Date(f.datetime).toLocaleDateString('en-GB', { weekday: 'short' })} <b>${Math.round(f.temperature)}°</b>${f.templow !== undefined ? `<i>${Math.round(f.templow)}°</i>` : ''}`, `more|${E.weather}`, 'dchip')).join('');
     const todayF = (this._a(E.forecast, 'forecast') || []).find((f) => new Date(f.datetime).toDateString() === today);
+    st.querySelector('.stage-wx').innerHTML = `
+        <div class="swx" data-tap="nav|weather">
+          <ha-icon icon="mdi:${WX_ICON[w] || 'weather-cloudy'}"></ha-icon>
+          <div><b>${wt !== undefined ? Math.round(wt) + '°' : '–'}</b><span>${WX_NAME[w] || w}</span>
+          ${todayF ? `<i>↑ ${Math.round(todayF.temperature)}°&nbsp;&nbsp;↓ ${todayF.templow !== undefined ? Math.round(todayF.templow) : '–'}°</i>` : ''}
+          <em><ha-icon icon="mdi:weather-sunset-up"></ha-icon>${rise ? hhmm(new Date(rise)) : '–'}<ha-icon class="dn" icon="mdi:weather-sunset-down"></ha-icon>${set ? hhmm(new Date(set)) : '–'}</em></div>
+        </div>
+`;
     st.querySelector('.stage-copy').innerHTML = `
       <span class="sdate2">${date}</span>
       <div class="srow">
         <div><div class="clock">${hhmm(now)}</div>
           <div class="greet">${greet}, <b>ChrisPom</b></div></div>
-        <div class="swx" data-tap="nav|weather">
-          <ha-icon icon="mdi:${WX_ICON[w] || 'weather-cloudy'}"></ha-icon>
-          <div><b>${wt !== undefined ? Math.round(wt) + '°' : '–'}</b><span>${WX_NAME[w] || w}</span>
-          ${todayF ? `<i>↑ ${Math.round(todayF.temperature)}°&nbsp;&nbsp;↓ ${todayF.templow !== undefined ? Math.round(todayF.templow) : '–'}°</i>` : ''}</div>
-        </div>
       </div>
       <div class="chips">
-        ${m.probs.length ? chip('mdi:alert-circle', esc(m.probs.join(' · ')), 'nav|alarm', 'bad') : ''}
         ${chip('mdi:lightbulb-group', m.lights ? `${m.lights} light${m.lights > 1 ? 's' : ''} on` : 'Lights off', 'nav|lights', m.lights ? 'warm' : '')}
         ${chip('mdi:thermometer', `${temp ?? '–'}° inside`, 'nav|climate')}
         ${chip('mdi:lightning-bolt', isNaN(m.watts) ? '– W' : `${Math.round(m.watts)} W`, 'nav|energy')}
-        ${m.probs.length ? '' : chip('mdi:weather-sunset-up', rise ? hhmm(new Date(rise)) : '–', '', 'sun2')}
-        ${m.probs.length ? '' : chip('mdi:weather-sunset-down', set ? hhmm(new Date(set)) : '–', '', 'sun2 dn')}
       </div>`;
   }
 }
@@ -1216,16 +1216,19 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
       <g class="ring-cal"><circle cx="180" cy="180" r="165" stroke-dasharray="1 10" opacity=".78"/><path d="M180 13v16m0 302v17M13 180h16m302 0h17M62 62l13 13m210 210 13 13M298 62l-13 13M75 285l-13 13" opacity=".55"/></g>
       <circle cx="180" cy="61" r="4" class="point"/><circle cx="180" cy="319" r="2.6" class="point secondary"/>
     </svg>
-    <div class="orb-shadow"></div><div class="orb" data-tap="nav|climate"></div><span class="orb-cap"></span>
-  </div></div>`;
+    <div class="orb-shadow"></div><div class="orb" data-tap="nav|alarm"></div><span class="orb-cap" data-tap="nav|alarm"></span>
+  </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
 .srow{display:flex;align-items:center;gap:22px;min-width:0}
-.swx{margin-left:auto;margin-right:10px;display:flex;align-items:center;gap:14px;padding:10px 20px;border-radius:22px;cursor:pointer;
+.stage-wx{display:flex;align-items:center;justify-content:flex-end;padding-right:24px}
+.swx{display:flex;align-items:center;gap:14px;padding:10px 20px;border-radius:22px;cursor:pointer;
   background:linear-gradient(145deg,#272c35,#1d2128);border:1px solid #ffffff14;box-shadow:-3px -3px 8px #ffffff0a,4px 5px 12px #0009}
 .swx ha-icon{--mdc-icon-size:72px;color:#f6ab8e}
 .swx b{display:block;font-size:52px;font-weight:700;line-height:1;color:#fff}
 .swx span{display:block;font-size:20px;font-weight:600;color:#e9edf0;margin-top:2px}
+.swx em{display:flex;align-items:center;gap:5px;font-style:normal;font-size:17px;font-weight:700;color:#e9edf0;margin-top:5px;white-space:nowrap}
+.swx em ha-icon{--mdc-icon-size:22px;color:#f6ab8e}.swx em ha-icon.dn{color:#ff9a52;margin-left:8px}
 .swx i{display:block;font-style:normal;font-size:18px;font-weight:600;color:#cdd3d7;margin-top:4px;white-space:nowrap}
 
 .pbar{height:8px;border-radius:4px;background:#2c323c;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#8cc8ff,#f29a7c);border-radius:4px}
@@ -1344,7 +1347,7 @@ const CSS = `
 .tt:not(.m) .pg-home .ctl .nm{font-size:21px}.tt:not(.m) .pg-home .ctl .st{font-size:17px}
 .tt:not(.m) .pg-home .btn{height:50px}.tt:not(.m) .pg-home .btn ha-icon{--mdc-icon-size:32px}
 .tt:not(.m) .pg-home .recent .ev{padding:4px 0}
-.stage{--orb-hue:30;--orb-tempo:6s;flex:none;height:auto;min-height:228px;position:relative;isolation:isolate;display:grid;grid-template-columns:1.25fr .75fr;border-radius:28px;overflow:hidden;
+.stage{--orb-hue:30;--orb-tempo:6s;flex:none;height:auto;min-height:228px;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,auto);border-radius:28px;overflow:hidden;
   background:linear-gradient(145deg,#191d24,#242932);box-shadow:inset 8px 10px 22px #0009,inset -8px -9px 22px #ffffff0b;border:1px solid #ffffff0f}
 .stage-copy{padding:16px 0 18px 30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .sdate2{font-size:17px;font-weight:600;letter-spacing:.12em;color:#c9d0d4;display:flex;align-items:center;gap:10px}
@@ -1374,7 +1377,7 @@ const CSS = `
 .orb::before,.orb::after{content:'';position:absolute;border-radius:50%;pointer-events:none;border:1px solid transparent}
 .orb::before{inset:6% 10% 16% 6%;border-top-color:#fff9;border-left-color:#fff4;transform:rotate(-14deg)}
 .orb::after{inset:8% 4% 2% 20%;border-bottom-color:#ffead777;border-right-color:#e8e5d850;transform:rotate(15deg)}
-.orb-cap{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:.04em;color:#d6dce0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.orb-cap{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.04em;color:#e9edf0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 .stage[data-mood=alert] .orb{outline:2px solid #ff5a5a;outline-offset:12px}
 .stage[data-mood=alert] .orb-cap{color:#ff9a90}
 .stage[data-mood=night] .orb{filter:brightness(.82) saturate(.7)}
@@ -1662,13 +1665,14 @@ const MCSS = `
 .m .wxd{font-size:18px}
 
 .m .stage{height:auto;grid-template-columns:1fr 120px;border-radius:22px}
+.m .stage-wx{grid-column:1/-1;justify-content:flex-start;padding:0 16px 14px}
 .m .stage-copy{padding:14px 0 14px 16px}
 .m .sdate2{font-size:13px}.m .clock{font-size:60px;letter-spacing:-2px}
 .m .greet{font-size:22px;margin:2px 0 6px}
 .m .chip{font-size:16px;padding:6px 10px}.m .chip ha-icon{--mdc-icon-size:20px}
 .m .chips{flex-wrap:wrap;gap:6px}
 .m .srow{flex-wrap:wrap;gap:6px}.m .greet{font-size:20px}
-.m .swx{padding:6px 12px;gap:8px;margin:2px 0 4px;}.m .swx ha-icon{--mdc-icon-size:40px}.m .swx b{font-size:28px}.m .swx span,.m .swx i{font-size:13px}
+.m .swx{padding:6px 12px;gap:8px;margin:2px 0 4px;}.m .swx ha-icon{--mdc-icon-size:40px}.m .swx b{font-size:28px}.m .swx span,.m .swx i,.m .swx em{font-size:13px}.m .swx em ha-icon{--mdc-icon-size:16px}
 .m .chip{font-size:15px;padding:5px 9px}
 .m .chips .dchip:nth-child(n+3){display:none}
 .m .gauge{width:150px;height:150px}.m .gauge .gv b{font-size:34px}
