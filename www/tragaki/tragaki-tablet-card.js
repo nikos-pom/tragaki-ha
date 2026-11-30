@@ -613,9 +613,9 @@ class TragakiTabletCard extends HTMLElement {
       ${this._lightsCard()}
       ${this._heatCard(temp, target, sys, burner)}
       ${this._coverCard()}
-      ${this._tile({ pos: '3/4', icon: alIcon, name: 'Alarm', state: ALARM_NAME[al] || al, cls: alCls, tap: 'nav|alarm' })}
+      ${this._tile({ pos: '3/1', icon: alIcon, name: 'Alarm', state: ALARM_NAME[al] || al, cls: alCls, tap: 'nav|alarm' })}
       ${this._garage('3/5')}
-      <div class="card recent wide" style="grid-row:3;grid-column:1/4"><h3><ha-icon icon="mdi:history"></ha-icon>Recently at home</h3><div id="log"></div></div>
+      <div class="card recent wide" style="grid-row:3;grid-column:2/5"><h3><ha-icon icon="mdi:history"></ha-icon>Recently at home</h3><div id="log"></div></div>
     </div>`;
   }
 
