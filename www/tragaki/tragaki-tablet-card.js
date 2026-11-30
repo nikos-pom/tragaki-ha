@@ -552,7 +552,7 @@ class TragakiTabletCard extends HTMLElement {
       <div class="lhead"><h3><ha-icon icon="mdi:window-shutter-settings"></ha-icon>Curtain & shutters</h3></div>
       <div class="lgrid hgrid">
         ${mini(E.curtain, 'Curtain', 'mdi:curtains', [['Close', 'close_cover', 'txt'], ['<ha-icon icon="mdi:stop"></ha-icon>', 'stop_cover', 'stp'], ['Open', 'open_cover', 'txt']])}
-        ${mini(E.shutters, 'Bedroom', 'mdi:window-shutter', [['<ha-icon icon="mdi:arrow-up"></ha-icon>', 'open_cover'], ['<ha-icon icon="mdi:stop"></ha-icon>', 'stop_cover', 'stp'], ['<ha-icon icon="mdi:arrow-down"></ha-icon>', 'close_cover']])}
+        ${mini(E.shutters, 'Bedroom', 'mdi:window-shutter', [['Close', 'close_cover', 'txt'], ['<ha-icon icon="mdi:stop"></ha-icon>', 'stop_cover', 'stp'], ['Open', 'open_cover', 'txt']])}
       </div></div>`;
   }
 
