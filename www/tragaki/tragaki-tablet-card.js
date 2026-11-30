@@ -764,7 +764,7 @@ class TragakiTabletCard extends HTMLElement {
             <i>${n ? `${n} on now` : 'everything is off'}</i></div>`; })()}
         ${act('mdi:weather-night', 'Desk night light', 'service|script.turn_on|script.desk_night_light')}
         ${act('mdi:white-balance-sunny', 'Desk white', `light|${E.desk}|{"brightness_pct":100,"color_temp_kelvin":4000}`)}
-        ${act('mdi:led-strip', 'Cabinet white', `light|${E.cabinet}|{"brightness_pct":100,"color_temp_kelvin":5000}`)}
+        ${act('mdi:movie-open', 'Movie mode', 'service|script.turn_on|script.movie_mode')}
       </div></div>
     </div>`;
   }
