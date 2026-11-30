@@ -538,6 +538,24 @@ class TragakiTabletCard extends HTMLElement {
       <div class="btns"><div class="btn gbtn" data-tap="service|script.turn_on|${E.garage}"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Press</span></div></div></div>`;
   }
 
+  _coverCard() {
+    const mini = (id, name, icon, btns) => {
+      const st = this._st(id);
+      const moving = st === 'opening' || st === 'closing';
+      const open = st === 'open' || (this._a(id, 'current_position') || 0) > 0;
+      return `<div class="cmini ${open ? 'blue' : ''} ${moving ? 'moving' : ''}">
+        <div class="ch" data-tap="more|${id}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
+          <div class="lt"><div class="nm">${esc(name)}</div><div class="st">${esc(this._coverState(id))}</div></div></div>
+        <div class="cbtns">${btns.map(([lbl, svc, cls]) => `<div class="btn cb2 ${cls || ''}" data-tap="service|cover.${svc}|${id}">${lbl}</div>`).join('')}</div></div>`;
+    };
+    return `<div class="card lcard ccard wide" style="grid-row:2;grid-column:4/6">
+      <div class="lhead"><h3><ha-icon icon="mdi:window-shutter-settings"></ha-icon>Curtain & shutters</h3></div>
+      <div class="lgrid hgrid">
+        ${mini(E.curtain, 'Curtain', 'mdi:curtains', [['Close', 'close_cover', 'txt'], ['<ha-icon icon="mdi:stop"></ha-icon>', 'stop_cover', 'stp'], ['Open', 'open_cover', 'txt']])}
+        ${mini(E.shutters, 'Bedroom', 'mdi:window-shutter', [['<ha-icon icon="mdi:arrow-up"></ha-icon>', 'open_cover'], ['<ha-icon icon="mdi:stop"></ha-icon>', 'stop_cover', 'stp'], ['<ha-icon icon="mdi:arrow-down"></ha-icon>', 'close_cover']])}
+      </div></div>`;
+  }
+
   _heatCard(temp, target, sys, burner) {
     const hw = this._on(E.hotWater);
     const mini = (cls, tap, icon, name, st) => `<div class="lmini ${cls}" data-tap="${tap}" data-hold="nav|climate">
@@ -594,8 +612,7 @@ class TragakiTabletCard extends HTMLElement {
     return `<div class="grid">
       ${this._lightsCard()}
       ${this._heatCard(temp, target, sys, burner)}
-      ${this._cover('2/4', E.curtain, 'Curtain', 'mdi:curtains', true)}
-      ${this._cover('2/5', E.shutters, 'Bedroom window', 'mdi:window-shutter', false)}
+      ${this._coverCard()}
       ${this._tile({ pos: '3/4', icon: alIcon, name: 'Alarm', state: ALARM_NAME[al] || al, cls: alCls, tap: 'nav|alarm' })}
       ${this._garage('3/5')}
       <div class="card recent wide" style="grid-row:3;grid-column:1/4"><h3><ha-icon icon="mdi:history"></ha-icon>Recently at home</h3><div id="log"></div></div>
@@ -1165,6 +1182,21 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div></div>`;
 
 const CSS = `
+.cmini{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:18px;min-width:0;min-height:0;overflow:hidden;
+  background:#1d2128;box-shadow:inset 3px 4px 8px #0009,inset -3px -3px 7px #ffffff0a;border:1px solid transparent}
+.cmini .ch{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.cmini .lt{min-width:0}
+.tt .body .ccard .cmini .ico{width:40px;height:40px;flex:none}.tt .body .ccard .cmini .ico ha-icon{--mdc-icon-size:25px}
+.tt .body .ccard .cmini .nm{margin-top:0;font-size:19px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .body .ccard .cmini .st{font-size:15px;margin-top:1px}
+.cmini.blue{border-color:#8cc8ff55}.tt .body .cmini.blue .ico{background:#1d3a5c;color:#8cc8ff;box-shadow:none}
+.cmini.moving .ico{animation:pulse 1.2s infinite}
+.cbtns{display:flex;gap:6px}
+.tt .body .btn.cb2{height:44px;flex:1;border-radius:12px;font-size:17px;font-weight:800;color:#fff}
+.tt .body .btn.cb2.stp{flex:.7}.tt .body .btn.cb2 ha-icon{--mdc-icon-size:26px}
+.tt:not(.m) .ccard .lhead{display:none}
+.tt:not(.m) .body .ccard{padding:10px}
+
 .tt .body .lgrid.hgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}
 .tt:not(.m) .hcard .lhead{display:none}
 .tt:not(.m) .body .hcard{padding:10px}
