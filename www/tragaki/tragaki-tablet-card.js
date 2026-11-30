@@ -735,11 +735,11 @@ class TragakiTabletCard extends HTMLElement {
     const s = this._s(id); const unav = !s || s.state === 'unavailable';
     const on = id === E.bedroom ? (s?.state === 'on' || this._on(E.bedroomTop)) : s?.state === 'on';
     const pct = on && s.attributes.brightness ? Math.round(s.attributes.brightness / 2.55) : 0;
-    return `<div class="tile dimm ${on ? 'on' : unav ? 'unav' : ''}">
+    return `<div class="tile dimm ${on ? 'on' : unav ? 'unav' : 'off'}">
       <div class="hd" data-tap="${tap || `toggle|${id}`}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
       <div><div class="nm">${esc(name)}</div><div class="st">${unav ? 'Unavailable' : on ? 'On' : 'Off'}</div></div>
       ${extra ? `<div class="dvbtn ${this._on(extra) ? 'on' : ''}" data-tap="toggle|${extra}" data-hold="more|${extra}"><ha-icon icon="mdi:television-shimmer"></ha-icon><span>DreamView</span></div>` : ''}</div>
-      <div class="slider" data-slider="${id}"><div class="fill" style="width:${pct}%"></div><span class="val">${on ? pct + '%' : 'Off'}</span></div></div>`;
+      ${on ? `<div class="slider" data-slider="${id}"><div class="fill" style="width:${pct}%"></div><span class="val">${pct}%</span></div>` : ''}</div>`;
   }
   _swTile(id, name, icon, tap) {
     const on = this._on(id); const unav = this._st(id) === 'unavailable' || !this._s(id);
@@ -1261,6 +1261,12 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
+.tile.dimm.off,.tile.dimm.unav{cursor:pointer}
+.tile.dimm.off .hd,.tile.dimm.unav .hd{flex:1;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.tt .body .tile.dimm.off .ico,.tt .body .tile.dimm.unav .ico{width:76px;height:76px}.tt .body .tile.dimm.off .ico ha-icon,.tt .body .tile.dimm.unav .ico ha-icon{--mdc-icon-size:48px}
+.tt .body .tile.dimm.off .nm,.tt .body .tile.dimm.unav .nm{font-size:25px}.tt .body .tile.dimm.off .st,.tt .body .tile.dimm.unav .st{font-size:19px}
+.tile.dimm.off .dvbtn,.tile.dimm.unav .dvbtn{position:absolute;right:0;top:0}
+
 .qact.alltog i{font-style:normal;font-size:16px;font-weight:600;color:#b9c2c7}
 .qact.alltog.on{background:linear-gradient(150deg,#4a3029,#241d21 80%);border-color:#f29a7c99;box-shadow:-6px -6px 14px #ffffff0b,8px 10px 20px #000000b3,0 0 24px #f29a7c33}
 .qact.alltog.on i{color:#ffd9ca}
