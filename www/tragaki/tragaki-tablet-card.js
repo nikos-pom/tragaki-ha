@@ -758,8 +758,10 @@ class TragakiTabletCard extends HTMLElement {
       ${this._group('Living room', 3, '1/5', 2, this._swTile(E.living, 'Living room', 'mdi:lightbulb') + this._dimTile(E.desk, 'Desk', 'mdi:desk-lamp') + this._dimTile(E.tv, 'TV light', 'mdi:television-ambient-light', '', E.dreamview))}
       ${this._group('Outside', 1, '5/6', '1/3', this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp') + this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
       <div class="grp wide" style="grid-row:3;grid-column:1/6"><div class="gt">Quick actions</div><div class="acts">
-        ${act('mdi:lightbulb-group', 'All lights on', 'service|script.turn_on|script.all_lights_on')}
-        ${act('mdi:lightbulb-group-off', 'All lights off', 'service|script.turn_on|script.all_lights_off')}
+        ${(() => { const n = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.tv, E.entrance, E.outdoor, E.closet].filter((id) => this._on(id)).length;
+          return `<div class="qact alltog ${n ? 'on' : ''}" data-tap="service|script.turn_on|script.all_lights_${n ? 'off' : 'on'}">
+            <ha-icon icon="mdi:${n ? 'lightbulb-group' : 'lightbulb-group-off'}"></ha-icon><span>${n ? 'All lights off' : 'All lights on'}</span>
+            <i>${n ? `${n} on now` : 'everything is off'}</i></div>`; })()}
         ${act('mdi:weather-night', 'Desk night light', 'service|script.turn_on|script.desk_night_light')}
         ${act('mdi:white-balance-sunny', 'Desk white', `light|${E.desk}|{"brightness_pct":100,"color_temp_kelvin":4000}`)}
         ${act('mdi:led-strip', 'Cabinet white', `light|${E.cabinet}|{"brightness_pct":100,"color_temp_kelvin":5000}`)}
@@ -1259,6 +1261,10 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
+.qact.alltog i{font-style:normal;font-size:16px;font-weight:600;color:#b9c2c7}
+.qact.alltog.on{background:linear-gradient(150deg,#4a3029,#241d21 80%);border-color:#f29a7c99;box-shadow:-6px -6px 14px #ffffff0b,8px 10px 20px #000000b3,0 0 24px #f29a7c33}
+.qact.alltog.on i{color:#ffd9ca}
+
 .dimm .hd{position:relative}
 .dvbtn{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:14px;cursor:pointer;
   background:#1d2128;box-shadow:inset 2px 3px 6px #0009,inset -2px -2px 5px #ffffff0a;border:1px solid transparent;color:#cdd3d7}
@@ -1554,7 +1560,7 @@ img.nopic{opacity:.25}
 .slider{position:relative;margin-top:auto;height:52px;border-radius:14px;background:#2c323c;border:1px solid #ffffff1f;overflow:hidden;touch-action:none;cursor:pointer}
 .slider .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c4705a,#f29a7c);transition:width .15s}
 .slider .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
-.acts{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;min-height:0}
+.acts{flex:1;display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:14px;min-height:0}
 .qact{border-radius:22px;background:linear-gradient(145deg,#272c35,#1a1e25);border:1px solid #ffffff14;box-shadow:-6px -6px 14px #ffffff0b,8px 10px 20px #000000b3,inset 0 1px 0 #ffffff14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:700;cursor:pointer;text-align:center;padding:8px}
 .qact ha-icon{--mdc-icon-size:48px;color:#f6ab8e}
 .qact.pressed{background:#412e2c}
