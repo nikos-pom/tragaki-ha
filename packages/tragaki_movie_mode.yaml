@@ -1,0 +1,74 @@
+# Tragaki – Movie mode (living room switch, lower button)
+# Managed in GitHub: nikos-pom/tragaki-ha
+
+script:
+  movie_mode:
+    alias: Movie mode
+    icon: mdi:movie-open
+    mode: single
+    sequence:
+      # lights off: living room ceiling, kitchen ceiling, bedroom (both rings), closet
+      - action: homeassistant.turn_off
+        target:
+          entity_id:
+            - switch.switch_livingroom_up
+            - switch.switch_kitchen_left
+            - light.tragaki_bedroom_fan
+            - switch.tragaki_bedroom_fan_background_light
+            - switch.bedroom_switch_up
+        continue_on_error: true
+      # desk amber 50 %, cabinet amber 30 %
+      - action: light.turn_on
+        target:
+          entity_id: light.home_desk_light
+        data:
+          rgb_color: [255, 84, 5]
+          brightness_pct: 50
+          transition: 2
+        continue_on_error: true
+      - action: light.turn_on
+        target:
+          entity_id: light.home_kitchen_light
+        data:
+          rgb_color: [255, 84, 5]
+          brightness_pct: 30
+          transition: 2
+        continue_on_error: true
+      # TV on, DreamView on, HBO Max
+      - if:
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: media_player.samsung_tragaki_qe55q60bauxxh
+                state: "on"
+        then:
+          - action: media_player.turn_on
+            target:
+              entity_id: media_player.samsung_tragaki_qe55q60bauxxh
+            continue_on_error: true
+          - wait_template: "{{ is_state('media_player.samsung_tragaki_qe55q60bauxxh', 'on') }}"
+            timeout: "00:00:25"
+            continue_on_error: true
+          - delay: "00:00:04"
+      - action: switch.turn_on
+        target:
+          entity_id: switch.home_tv_light_dreamview
+        continue_on_error: true
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.samsung_tragaki_qe55q60bauxxh
+        data:
+          media_content_type: app
+          media_content_id: "3201601007230"   # HBO Max (Tizen app id)
+        continue_on_error: true
+
+automation:
+  - id: tragaki_livingroom_down_movie_mode
+    alias: Living room switch – lower button movie mode
+    mode: single
+    triggers:
+      - trigger: mqtt
+        topic: zigbee2mqtt/Switch Livingroom/action
+        payload: single_down
+    actions:
+      - action: script.movie_mode
