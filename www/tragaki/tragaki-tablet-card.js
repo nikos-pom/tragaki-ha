@@ -762,7 +762,7 @@ class TragakiTabletCard extends HTMLElement {
           return `<div class="qact alltog ${n ? 'on' : ''}" data-tap="service|script.turn_on|script.all_lights_${n ? 'off' : 'on'}">
             <ha-icon icon="mdi:${n ? 'lightbulb-group' : 'lightbulb-group-off'}"></ha-icon><span>${n ? 'All lights off' : 'All lights on'}</span>
             <i>${n ? `${n} on now` : 'everything is off'}</i></div>`; })()}
-        ${act('mdi:weather-night', 'Desk night light', 'service|script.turn_on|script.desk_night_light')}
+        ${act('mdi:bed-clock', 'Bedtime', 'service|script.turn_on|script.bedtime')}
         ${act('mdi:white-balance-sunny', 'Desk white', `light|${E.desk}|{"brightness_pct":100,"color_temp_kelvin":4000}`)}
         ${(() => { const mm = this._on('input_boolean.movie_mode_active');
           return `<div class="qact alltog ${mm ? 'on' : ''}" data-tap="service|script.turn_on|script.movie_mode_toggle">
