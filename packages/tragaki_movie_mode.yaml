@@ -1,7 +1,50 @@
 # Tragaki – Movie mode (living room switch, lower button)
 # Managed in GitHub: nikos-pom/tragaki-ha
 
+input_boolean:
+  movie_mode_active:
+    name: Movie mode active
+    icon: mdi:movie-open
+
 script:
+  # one press = movie mode, next press = lights back as they were
+  movie_mode_toggle:
+    alias: Movie mode toggle
+    icon: mdi:movie-open
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: input_boolean.movie_mode_active
+            state: "on"
+        then:
+          - action: scene.turn_on
+            target:
+              entity_id: scene.before_movie_mode
+            data:
+              transition: 2
+            continue_on_error: true
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.movie_mode_active
+        else:
+          - action: scene.create
+            data:
+              scene_id: before_movie_mode
+              snapshot_entities:
+                - switch.switch_livingroom_up
+                - switch.switch_kitchen_left
+                - light.tragaki_bedroom_fan
+                - switch.tragaki_bedroom_fan_background_light
+                - switch.bedroom_switch_up
+                - light.home_desk_light
+                - light.home_kitchen_light
+                - switch.home_tv_light_dreamview
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.movie_mode_active
+          - action: script.movie_mode
+
   movie_mode:
     alias: Movie mode
     icon: mdi:movie-open
@@ -71,4 +114,17 @@ automation:
         topic: zigbee2mqtt/Switch Livingroom/action
         payload: single_down
     actions:
-      - action: script.movie_mode
+      - action: script.movie_mode_toggle
+
+  # if lights are changed by hand later, forget movie mode after 6 hours
+  - id: tragaki_movie_mode_reset
+    alias: Movie mode – reset after 6 hours
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.movie_mode_active
+        to: "on"
+        for: "06:00:00"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.movie_mode_active

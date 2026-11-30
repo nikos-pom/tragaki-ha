@@ -213,7 +213,7 @@ class TragakiTabletCard extends HTMLElement {
   _num(id, d = 0) { const v = parseFloat(this._st(id)); return isNaN(v) ? null : v.toFixed(d); }
 
   _signature() {
-    const ids = Object.values(E).concat(BATTERIES.map((b) => b[0]))
+    const ids = Object.values(E).concat(BATTERIES.map((b) => b[0]), ['input_boolean.movie_mode_active'])
       .concat(CAMS.flatMap((c) => [c.person, c.motion]).filter(Boolean));
     return hhmm(new Date()) + '|' + ids.map((id) => {
       const s = this._s(id);
@@ -764,7 +764,9 @@ class TragakiTabletCard extends HTMLElement {
             <i>${n ? `${n} on now` : 'everything is off'}</i></div>`; })()}
         ${act('mdi:weather-night', 'Desk night light', 'service|script.turn_on|script.desk_night_light')}
         ${act('mdi:white-balance-sunny', 'Desk white', `light|${E.desk}|{"brightness_pct":100,"color_temp_kelvin":4000}`)}
-        ${act('mdi:movie-open', 'Movie mode', 'service|script.turn_on|script.movie_mode')}
+        ${(() => { const mm = this._on('input_boolean.movie_mode_active');
+          return `<div class="qact alltog ${mm ? 'on' : ''}" data-tap="service|script.turn_on|script.movie_mode_toggle">
+            <ha-icon icon="mdi:movie-open"></ha-icon><span>Movie mode</span><i>${mm ? 'on · tap to restore' : 'off'}</i></div>`; })()}
       </div></div>
     </div>`;
   }
