@@ -537,6 +537,35 @@ class TragakiTabletCard extends HTMLElement {
       <div class="btns"><div class="btn gbtn" data-tap="service|script.turn_on|${E.garage}"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Press</span></div></div></div>`;
   }
 
+  _lightsCard() {
+    const list = [
+      [E.kitchen, 'Kitchen', 'mdi:ceiling-light'],
+      [E.living, 'Living', 'mdi:lightbulb'],
+      [E.bedroom, 'Bedroom', 'mdi:bed-king', 'service|script.turn_on|script.bedroom_light_toggle'],
+      [E.cabinet, 'Cabinet', 'mdi:led-strip'],
+      [E.desk, 'Desk', 'mdi:desk-lamp'],
+      [E.tv, 'TV light', 'mdi:television-ambient-light'],
+      [E.entrance, 'Entrance', 'mdi:outdoor-lamp'],
+      [E.bedroomTop, 'Bed top', 'mdi:lightbulb-on-outline'],
+    ];
+    let n = 0;
+    const minis = list.map(([id, name, icon, tap]) => {
+      const on = id === E.bedroom ? (this._on(E.bedroom) || this._on(E.bedroomTop)) : this._on(id);
+      if (on) n++;
+      const unav = !this._s(id) || this._st(id) === 'unavailable';
+      let st = this._lightState(id);
+      if (st === 'Off' && on) st = 'On';
+      st = st.replace(/^On · /, '');
+      return `<div class="lmini ${on ? 'on' : unav ? 'unav' : ''}" data-tap="${tap || `toggle|${id}`}" data-hold="more|${id}">
+        <div class="ico"><ha-icon icon="${icon}"></ha-icon></div><div class="lt"><div class="nm">${esc(name)}</div><div class="st">${esc(unav ? 'Unavailable' : st)}</div></div></div>`;
+    }).join('');
+    return `<div class="card lcard wide" style="grid-row:1/3;grid-column:1/4">
+      <div class="lhead"><h3><ha-icon icon="mdi:lightbulb-group"></ha-icon>Lights <span>${n ? `${n} on` : 'all off'}</span></h3>
+        <div class="lbtn" data-tap="service|script.turn_on|script.all_lights_on"><ha-icon icon="mdi:lightbulb-on"></ha-icon>All on</div>
+        <div class="lbtn" data-tap="service|script.turn_on|script.all_lights_off"><ha-icon icon="mdi:lightbulb-off"></ha-icon>All off</div></div>
+      <div class="lgrid">${minis}</div></div>`;
+  }
+
   _home() {
     const temp = this._num(E.temp, 1), hum = this._num(E.hum, 0);
     // heating
@@ -549,12 +578,7 @@ class TragakiTabletCard extends HTMLElement {
     const alCls = al === 'disarmed' ? 'safe' : al === 'triggered' || al === 'pending' ? 'alert' : al === 'unavailable' ? 'unav' : 'armed';
     const alIcon = al === 'disarmed' ? 'mdi:shield-check' : al === 'triggered' ? 'mdi:shield-alert' : al === 'unavailable' ? 'mdi:shield-off' : 'mdi:shield-lock';
     return `<div class="grid">
-      ${this._light('1/1', E.kitchen, 'Kitchen', 'mdi:ceiling-light')}
-      ${this._light('1/2', E.living, 'Living room', 'mdi:lightbulb')}
-      ${this._light('1/3', E.bedroom, 'Bedroom', 'mdi:bed-king', 'service|script.turn_on|script.bedroom_light_toggle')}
-      ${this._light('2/1', E.cabinet, 'Cabinet', 'mdi:led-strip')}
-      ${this._light('2/2', E.desk, 'Desk', 'mdi:desk-lamp')}
-      ${this._light('2/3', E.tv, 'TV backlight', 'mdi:television-ambient-light')}
+      ${this._lightsCard()}
       ${this._tile({ pos: '1/4', icon: 'mdi:fire', name: 'Heating', state: heatState, cls: burner ? 'fire' : sys ? 'on' : '', tap: `toggle|${E.heatingSys}`, hold: 'nav|climate' })}
       ${this._tile({ pos: '1/5', icon: 'mdi:water-boiler', name: 'Hot water', state: this._on(E.hotWater) ? 'On' : 'Off', cls: this._on(E.hotWater) ? 'fire' : '', tap: `toggle|${E.hotWater}`, hold: 'nav|climate' })}
       ${this._cover('2/4', E.curtain, 'Curtain', 'mdi:curtains', true)}
@@ -1127,6 +1151,23 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div></div>`;
 
 const CSS = `
+.lcard{display:flex;flex-direction:column;padding:12px 14px;gap:8px}
+.lhead{display:flex;align-items:center;gap:10px}
+.lhead h3{margin:0;font-size:24px}.lhead h3 span{font-size:19px;color:#f6ab8e;font-weight:600;margin-left:6px}
+.lbtn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;
+  background:linear-gradient(145deg,#272c35,#1d2128);border:1px solid #ffffff14;box-shadow:-2px -2px 6px #ffffff0a,3px 4px 8px #0009}
+.lbtn:first-of-type{margin-left:auto}.lbtn ha-icon{--mdc-icon-size:24px;color:#f6ab8e}
+.lgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.lmini{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;padding:8px 12px;min-height:0;overflow:hidden;border-radius:18px;cursor:pointer;min-width:0;
+  background:#1d2128;box-shadow:inset 3px 4px 8px #0009,inset -3px -3px 7px #ffffff0a;border:1px solid transparent;transition:transform .12s}
+.tt .body .lcard .lmini .ico{width:40px;height:40px;flex:none}.tt .body .lcard .lmini .ico ha-icon{--mdc-icon-size:25px}
+.lmini .lt{min-width:0;width:100%}
+.tt .body .lcard .lmini .nm{margin-top:0;font-size:20px;line-height:1.1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .body .lcard .lmini .st{font-size:15px;margin-top:0;line-height:1.15}
+.lmini.on{background:linear-gradient(150deg,#4a3029,#241d21 80%);border-color:#f29a7c88;box-shadow:0 0 18px #f29a7c2e,inset 0 1px 0 #ffffff14}
+.lmini.on .ico{background:radial-gradient(circle at 35% 30%,#ffd2c0,#f29a7c 60%,#c4705a);color:#2a1510;box-shadow:0 0 14px #f29a7c66}
+.lmini.unav{opacity:.45}
+
 .wxhero{flex:none;height:auto;min-height:270px;position:relative;display:grid;grid-template-columns:.9fr 1.1fr;border-radius:28px;overflow:hidden;
   background:linear-gradient(160deg,#2a3042,#191d24 70%);box-shadow:inset 8px 10px 22px #0009,inset -8px -9px 22px #ffffff0b;border:1px solid #ffffff0f}
 .wxcopy{padding:16px 0 14px 30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -1493,6 +1534,14 @@ main{flex:1;min-width:0;padding:14px 20px;display:flex;flex-direction:column;gap
 `;
 
 const MCSS = `
+.m .lcard{padding:12px}
+.m .lhead{flex-wrap:wrap}.m .lhead h3{width:100%}
+.m .lbtn:first-of-type{margin-left:0}.m .lbtn{flex:1;justify-content:center}
+.m .lgrid{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:auto}
+.m .lmini{flex-direction:row;align-items:center;justify-content:flex-start;padding:10px}
+.m .body .lcard .lmini .ico{width:44px;height:44px;flex:none}.m .body .lcard .lmini .ico ha-icon{--mdc-icon-size:26px}
+.m .lmini .lt{min-width:0;width:100%}.m .body .lcard .lmini .nm{font-size:18px}.m .body .lcard .lmini .st{font-size:14px}
+
 .m .wxhero{height:auto;grid-template-columns:1fr;border-radius:22px}
 .m .wxcopy{padding:14px 16px 4px}.m .wxtemp{font-size:76px}.m .wxtemp sup{font-size:38px}.m .wxcond{font-size:24px}
 .m .wxscene{height:150px}
