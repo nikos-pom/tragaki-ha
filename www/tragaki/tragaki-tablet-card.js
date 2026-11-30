@@ -104,9 +104,9 @@ const ALARM_NAME = {
 const TABS = [
   ['home', 'mdi:home', 'Home'],
   ['lights', 'mdi:lightbulb-group', 'Lights'],
-  ['cameras', 'mdi:cctv', 'Cameras'],
   ['alarm', 'mdi:shield-home', 'Alarm'],
   ['climate', 'mdi:thermostat', 'Climate'],
+  ['cameras', 'mdi:cctv', 'Cameras'],
   ['weather', 'mdi:weather-partly-cloudy', 'Weather'],
   ['energy', 'mdi:lightning-bolt', 'Energy'],
   ['system', 'mdi:server', 'System'],
