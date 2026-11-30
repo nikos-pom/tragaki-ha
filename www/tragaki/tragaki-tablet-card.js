@@ -538,6 +538,19 @@ class TragakiTabletCard extends HTMLElement {
       <div class="btns"><div class="btn gbtn" data-tap="service|script.turn_on|${E.garage}"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Press</span></div></div></div>`;
   }
 
+  _heatCard(temp, target, sys, burner) {
+    const hw = this._on(E.hotWater);
+    const mini = (cls, tap, icon, name, st) => `<div class="lmini ${cls}" data-tap="${tap}" data-hold="nav|climate">
+      <div class="ico"><ha-icon icon="${icon}"></ha-icon></div><div class="lt"><div class="nm">${name}</div><div class="st">${st}</div></div></div>`;
+    const head = burner ? '<span class="burn"><ha-icon icon="mdi:fire"></ha-icon>Burner on</span>' : `<span>${temp ?? '–'}° inside</span>`;
+    return `<div class="card lcard hcard wide" style="grid-row:1;grid-column:4/6">
+      <div class="lhead"><h3><ha-icon icon="mdi:radiator"></ha-icon>Heating ${head}</h3></div>
+      <div class="lgrid hgrid">
+        ${mini(burner && !hw ? 'fire' : sys ? 'on' : '', `toggle|${E.heatingSys}`, 'mdi:fire', 'Heating', !sys ? `Off · ${temp ?? '–'}°` : burner && !hw ? `Burning · ${temp ?? '–'}°` : `${temp ?? '–'}° → ${target ?? '–'}°`)}
+        ${mini(hw ? 'fire' : '', `toggle|${E.hotWater}`, 'mdi:water-boiler', 'Hot water', hw ? 'On' : 'Off')}
+      </div></div>`;
+  }
+
   _lightsCard() {
     const list = [
       [E.kitchen, 'Kitchen', 'mdi:ceiling-light'],
@@ -580,8 +593,7 @@ class TragakiTabletCard extends HTMLElement {
     const alIcon = al === 'disarmed' ? 'mdi:shield-check' : al === 'triggered' ? 'mdi:shield-alert' : al === 'unavailable' ? 'mdi:shield-off' : 'mdi:shield-lock';
     return `<div class="grid">
       ${this._lightsCard()}
-      ${this._tile({ pos: '1/4', icon: 'mdi:fire', name: 'Heating', state: heatState, cls: burner ? 'fire' : sys ? 'on' : '', tap: `toggle|${E.heatingSys}`, hold: 'nav|climate' })}
-      ${this._tile({ pos: '1/5', icon: 'mdi:water-boiler', name: 'Hot water', state: this._on(E.hotWater) ? 'On' : 'Off', cls: this._on(E.hotWater) ? 'fire' : '', tap: `toggle|${E.hotWater}`, hold: 'nav|climate' })}
+      ${this._heatCard(temp, target, sys, burner)}
       ${this._cover('2/4', E.curtain, 'Curtain', 'mdi:curtains', true)}
       ${this._cover('2/5', E.shutters, 'Bedroom window', 'mdi:window-shutter', false)}
       ${this._tile({ pos: '3/4', icon: alIcon, name: 'Alarm', state: ALARM_NAME[al] || al, cls: alCls, tap: 'nav|alarm' })}
@@ -1153,6 +1165,15 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div></div>`;
 
 const CSS = `
+.tt .body .lgrid.hgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}
+.tt:not(.m) .hcard .lhead{display:none}
+.tt:not(.m) .body .hcard{padding:10px}
+.tt:not(.m) .body .hcard .lmini .ico{width:46px;height:46px}.tt:not(.m) .body .hcard .lmini .ico ha-icon{--mdc-icon-size:28px}
+.tt:not(.m) .body .hcard .lmini .nm{font-size:21px}.tt:not(.m) .body .hcard .lmini .st{font-size:16px}
+.lmini.fire{background:linear-gradient(150deg,#5a2a12,#2a1a12 80%);border-color:#ff8a3d99;box-shadow:0 0 18px #ff8a3d33,inset 0 1px 0 #ffffff14}
+.lmini.fire .ico{background:radial-gradient(circle at 35% 30%,#ffd0a8,#ff8a3d 60%,#c4561a);color:#2a1206;box-shadow:0 0 14px #ff8a3d66}
+.lhead h3 .burn{display:inline-flex;align-items:center;gap:4px;color:#ffab70}.lhead h3 .burn ha-icon{--mdc-icon-size:22px;color:#ff8a3d!important;animation:flick 1.2s ease-in-out infinite}
+
 .lcard{display:flex;flex-direction:column;padding:12px 14px;gap:8px}
 .lhead{display:flex;align-items:center;gap:10px}
 .lhead h3{margin:0;font-size:24px}.lhead h3 span{font-size:19px;color:#f6ab8e;font-weight:600;margin-left:6px}
@@ -1540,6 +1561,7 @@ const MCSS = `
 .m .lhead{flex-wrap:wrap}.m .lhead h3{width:100%}
 .m .lbtn:first-of-type{margin-left:0}.m .lbtn{flex:1;justify-content:center}
 .m .lgrid{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:auto}
+.m .body .lgrid.hgrid{grid-template-rows:none}
 .m .lmini{flex-direction:row;align-items:center;justify-content:flex-start;padding:10px}
 .m .body .lcard .lmini .ico{width:44px;height:44px;flex:none}.m .body .lcard .lmini .ico ha-icon{--mdc-icon-size:26px}
 .m .lmini .lt{min-width:0;width:100%}.m .body .lcard .lmini .nm{font-size:18px}.m .body .lcard .lmini .st{font-size:14px}
