@@ -11,6 +11,7 @@ const E = {
   living: 'switch.switch_livingroom_up',
   bedroom: 'light.tragaki_bedroom_fan',
   bedroomTop: 'switch.tragaki_bedroom_fan_background_light',
+  closet: 'switch.bedroom_switch_up',
   cabinet: 'light.home_kitchen_light',
   desk: 'light.home_desk_light',
   tv: 'light.home_tv_light',
@@ -114,7 +115,7 @@ const TABS = [
 
 // events shown in "Recently at home"
 const LOG = {
-  [E.kitchen]: ['Kitchen light'], [E.living]: ['Living room light'], [E.bedroom]: ['Bedroom light'],
+  [E.kitchen]: ['Kitchen light'], [E.closet]: ['Closet light'], [E.living]: ['Living room light'], [E.bedroom]: ['Bedroom light'],
   [E.cabinet]: ['Cabinet light'], [E.desk]: ['Desk light'], [E.tv]: ['TV backlight'],
   [E.hotWater]: ['Hot water'], [E.heatingSys]: ['Heating'], [E.alarm]: ['Alarm'],
   [E.mainDoor]: ['Main door'], [E.backDoor]: ['Back door'],
@@ -546,7 +547,7 @@ class TragakiTabletCard extends HTMLElement {
       [E.desk, 'Desk', 'mdi:desk-lamp'],
       [E.tv, 'TV light', 'mdi:television-ambient-light'],
       [E.entrance, 'Entrance', 'mdi:outdoor-lamp'],
-      [E.bedroomTop, 'Bed top', 'mdi:lightbulb-on-outline'],
+      [E.closet, 'Closet', 'mdi:wardrobe'],
     ];
     let n = 0;
     const minis = list.map(([id, name, icon, tap]) => {
@@ -639,11 +640,12 @@ class TragakiTabletCard extends HTMLElement {
   }
 
   // ---------- LIGHTS ----------
-  _dimTile(id, name, icon) {
-    const s = this._s(id); const on = s?.state === 'on'; const unav = !s || s.state === 'unavailable';
+  _dimTile(id, name, icon, tap) {
+    const s = this._s(id); const unav = !s || s.state === 'unavailable';
+    const on = id === E.bedroom ? (s?.state === 'on' || this._on(E.bedroomTop)) : s?.state === 'on';
     const pct = on && s.attributes.brightness ? Math.round(s.attributes.brightness / 2.55) : 0;
     return `<div class="tile dimm ${on ? 'on' : unav ? 'unav' : ''}">
-      <div class="hd" data-tap="toggle|${id}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
+      <div class="hd" data-tap="${tap || `toggle|${id}`}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
       <div><div class="nm">${esc(name)}</div><div class="st">${unav ? 'Unavailable' : on ? 'On' : 'Off'}</div></div></div>
       <div class="slider" data-slider="${id}"><div class="fill" style="width:${pct}%"></div><span class="val">${on ? pct + '%' : 'Off'}</span></div></div>`;
   }
@@ -660,7 +662,7 @@ class TragakiTabletCard extends HTMLElement {
     const act = (icon, label, cmd) => `<div class="qact" data-tap="${cmd}"><ha-icon icon="${icon}"></ha-icon><span>${label}</span></div>`;
     return `<div class="grid">
       ${this._group('Kitchen', 3, '1/4', 1, this._swTile(E.kitchen, 'Kitchen', 'mdi:ceiling-light') + this._dimTile(E.cabinet, 'Cabinet', 'mdi:led-strip') + this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp'))}
-      ${this._group('Bedroom', 2, '4/6', 1, this._dimTile(E.bedroom, 'Bedroom', 'mdi:ceiling-fan-light') + this._swTile(E.bedroomTop, 'Bedroom top', 'mdi:lightbulb-on-outline'))}
+      ${this._group('Bedroom', 2, '4/6', 1, this._dimTile(E.bedroom, 'Bedroom', 'mdi:ceiling-fan-light', 'service|script.turn_on|script.bedroom_light_toggle') + this._swTile(E.closet, 'Closet', 'mdi:wardrobe'))}
       ${this._group('Living room', 4, '1/5', 2, this._swTile(E.living, 'Living room', 'mdi:lightbulb') + this._dimTile(E.desk, 'Desk', 'mdi:desk-lamp') + this._dimTile(E.tv, 'TV light', 'mdi:television-ambient-light') + this._swTile(E.dreamview, 'DreamView', 'mdi:television-shimmer'))}
       ${this._group('Outside', 1, '5/6', 2, this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
       <div class="grp wide" style="grid-row:3;grid-column:1/6"><div class="gt">Quick actions</div><div class="acts">
@@ -1084,7 +1086,7 @@ class TragakiTabletCard extends HTMLElement {
   _mood() {
     const probs = this._problems();
     const h = new Date().getHours();
-    const lights = [E.kitchen, E.living, E.bedroom, E.bedroomTop, E.cabinet, E.desk, E.tv, E.entrance, E.outdoor].filter((id) => this._on(id));
+    const lights = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.tv, E.entrance, E.outdoor, E.closet].filter((id) => this._on(id));
     const temp = parseFloat(this._st(E.temp));
     const watts = parseFloat(this._st(E.totalPower));
     const burner = this._on(E.burner);

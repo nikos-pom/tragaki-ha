@@ -61,7 +61,7 @@ views:
             subtitle: Quiet and dark.
             lights:
               - {entity: light.tragaki_bedroom_fan, name: Fan light}
-              - {entity: switch.tragaki_bedroom_fan_background_light, name: Top ring}
+              - {entity: switch.bedroom_switch_up, name: Closet}
               - {entity: fan.tragaki_bedroom_fan_fan, name: Ceiling fan, type: fan}
             covers:
               - {entity: cover.bedroom_shutters, name: Shutters}
