@@ -1,12 +1,12 @@
 # Tragaki – Bambu P2S safe power-off (Tapo P100: switch.workshop_plug_3d_printer)
-# Off 1 hour AFTER the printer has cooled down. A new print cancels the countdown.
+# Off 2 hours AFTER the printer has cooled down. A new print cancels the countdown.
 
 automation:
   - id: tragaki_printer_power_off
     alias: Printer – power off when done and cool
     mode: restart
     triggers:
-      # print / calibration finished or failed -> cool down, wait 1 h, then off
+      # print / calibration finished or failed -> cool down, wait 2 h, then off
       - trigger: state
         entity_id: sensor.workshop_chris_pom_3d_printer_print_status
         to: [finish, failed]
@@ -38,8 +38,8 @@ automation:
              states('sensor.workshop_chris_pom_3d_printer_bed_temperature') | float(99) < 40 }}
         timeout: "01:00:00"
         continue_on_timeout: true
-      # 2) stay on 1 more hour (time for calibrations / next print)
-      - delay: "01:00:00"
+      # 2) stay on 2 more hours (time for calibrations / next print)
+      - delay: "02:00:00"
       # 3) last check: not printing again, AMS not drying filament
       - condition: template
         value_template: >-
@@ -59,6 +59,6 @@ automation:
             {{ '🖨️ Print finished' if trigger.id == 'done' and trigger.to_state.state == 'finish'
                else '⚠️ Print failed' if trigger.id == 'done' else '🖨️ Printer idle' }}
           message: >-
-            {% if trigger.id == 'done' %}{{ states('sensor.workshop_chris_pom_3d_printer_task_name') }} – {% endif %}printer cooled down, 1 hour passed, switched off.
+            {% if trigger.id == 'done' %}{{ states('sensor.workshop_chris_pom_3d_printer_task_name') }} – {% endif %}printer cooled down, 2 hours passed, switched off.
           data:
             tag: printer
