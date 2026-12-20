@@ -1,0 +1,271 @@
+# Tragaki alarm package
+# Save as /homeassistant/packages/tragaki_alarm.yaml
+# Needs in configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# and in secrets.yaml:
+#   alarm_code: "1234"   <- your PIN
+
+alarm_control_panel:
+  - platform: manual
+    name: Tragaki Alarm
+    unique_id: tragaki_alarm
+    code: !secret alarm_code
+    code_arm_required: false      # arm without PIN, disarm with PIN
+    arming_time: 20               # exit delay
+    delay_time: 20                # entry delay
+    trigger_time: 300             # siren/flash time: 5 minutes
+    disarm_after_trigger: false   # back to armed after the 5 minutes
+    disarmed:
+      trigger_time: 0
+    armed_home:
+      arming_time: 0
+      delay_time: 0
+
+automation:
+  # 1) Sensor opens/moves while armed -> entry countdown + phone message
+  - id: tragaki_alarm_sensors
+    alias: Alarm – sensor while armed
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.main_door_sensor_contact
+          - binary_sensor.back_door_sensor_contact
+          - binary_sensor.middle_door_contact          # door to the upper house (mum) – entry delay
+          - binary_sensor.kitchen_motion_sensor_occupancy
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: alarm_control_panel.tragaki_alarm
+        state: armed_away
+    actions:
+      - action: alarm_control_panel.alarm_trigger
+        target:
+          entity_id: alarm_control_panel.tragaki_alarm
+      - action: notify.mobile_app_nikos_s24
+        data:
+          title: "⚠️ Tragaki – entry"
+          message: "{{ trigger.to_state.name }} – alarm in 20 s unless disarmed."
+          data:
+            ttl: 0
+            priority: high
+
+  # 1b) Windows: INSTANT alarm (no entry delay)
+  - id: tragaki_alarm_windows_instant
+    alias: Alarm – window opened (instant)
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.sensor_living_room_window_contact
+          - binary_sensor.sensor_bedroom_window_contact
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: alarm_control_panel.tragaki_alarm
+        state: [armed_away, pending]
+    actions:
+      - action: alarm_control_panel.alarm_trigger
+        target:
+          entity_id: alarm_control_panel.tragaki_alarm
+      # start the siren right away – don't wait for the entry delay
+      - action: script.turn_on
+        target:
+          entity_id: script.tragaki_alarm_siren
+        data:
+          variables:
+            instant: true
+            reason: "{{ trigger.to_state.name | replace('[Sensor] ', '') }} opened"
+
+  # 2) Status: rack LED colour + phone message on arm/disarm
+  - id: tragaki_alarm_status
+    alias: Alarm – status LED and messages
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.tragaki_alarm
+    actions:
+      - choose:
+          - conditions: "{{ trigger.to_state.state == 'disarmed' }}"
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.rack_led_strip
+                data:
+                  color_temp_kelvin: 4000
+                  brightness_pct: 60
+              - if: "{{ trigger.from_state.state in ['armed_away', 'triggered', 'pending'] }}"
+                then:
+                  - action: notify.mobile_app_nikos_s24
+                    data:
+                      title: "🔓 Tragaki"
+                      message: "Alarm disarmed."
+          - conditions: "{{ trigger.to_state.state in ['arming', 'pending'] }}"
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.rack_led_strip
+                data:
+                  rgb_color: [255, 120, 0]
+                  brightness_pct: 60
+              # warn if a door is already open when arming starts
+              - if: >-
+                  {{ trigger.to_state.state == 'arming' and
+                     ['binary_sensor.main_door_sensor_contact', 'binary_sensor.back_door_sensor_contact', 'binary_sensor.middle_door_contact',
+                      'binary_sensor.sensor_living_room_window_contact', 'binary_sensor.sensor_bedroom_window_contact']
+                     | select('is_state', 'on') | list | count > 0 }}
+                then:
+                  - action: notify.mobile_app_nikos_s24
+                    data:
+                      title: "🚪 Tragaki – something is open"
+                      message: >-
+                        Arming with
+                        {{ ['binary_sensor.main_door_sensor_contact', 'binary_sensor.back_door_sensor_contact', 'binary_sensor.middle_door_contact',
+                            'binary_sensor.sensor_living_room_window_contact', 'binary_sensor.sensor_bedroom_window_contact']
+                           | select('is_state', 'on') | map('state_attr', 'friendly_name')
+                           | map('replace', '[Sensor] ', '') | join(' and ') }}
+                        open – it will not be detected until it closes and opens again.
+          - conditions: "{{ trigger.to_state.state in ['armed_away', 'triggered'] }}"
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.rack_led_strip
+                data:
+                  rgb_color: [255, 0, 0]
+                  brightness_pct: 60
+              - if: "{{ trigger.to_state.state == 'armed_away' and trigger.from_state.state == 'arming' }}"
+                then:
+                  - action: notify.mobile_app_nikos_s24
+                    data:
+                      title: "🔒 Tragaki"
+                      message: "Alarm armed."
+
+  # 3) Triggered (after entry delay): start the siren script
+  - id: tragaki_alarm_triggered
+    alias: Alarm – triggered
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.tragaki_alarm
+        to: triggered
+    actions:
+      - action: script.turn_on
+        target:
+          entity_id: script.tragaki_alarm_siren
+        data:
+          variables:
+            instant: false
+            reason: "Alarm triggered"
+
+  # 4) Tablet: countdown beeps + voice
+  #    sound file: /homeassistant/www/sounds/countdown.mp3
+  - id: tragaki_alarm_tablet_sound
+    alias: Alarm – tablet sound
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.tragaki_alarm
+        to: [arming, pending, armed_away, disarmed, triggered]
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - choose:
+          # exit / entry countdown -> bip bip bip
+          - conditions: "{{ trigger.to_state.state in ['arming', 'pending'] }}"
+            sequence:
+              - action: media_player.volume_set
+                target:
+                  entity_id: media_player.kitchen_tablet_dashboard
+                data:
+                  volume_level: 0.75
+              - action: media_player.play_media
+                target:
+                  entity_id: media_player.kitchen_tablet_dashboard
+                data:
+                  media_content_id: http://10.0.20.20/local/sounds/countdown.mp3
+                  media_content_type: music
+        # any other state -> stop the beeps, then speak
+        default:
+          - action: media_player.media_stop
+            target:
+              entity_id: media_player.kitchen_tablet_dashboard
+            continue_on_error: true
+          - if: "{{ trigger.to_state.state in ['armed_away', 'disarmed'] }}"
+            then:
+              - action: notify.send_message
+                target:
+                  entity_id: notify.kitchen_tablet_dashboard_text_to_speech
+                data:
+                  message: "{{ 'Alarm armed.' if trigger.to_state.state == 'armed_away' else 'Alarm disarmed.' }}"
+
+script:
+  # Cabinet light flashes red + urgent phone alert, until disarmed / 5 minutes over
+  tragaki_alarm_siren:
+    alias: Alarm – siren
+    mode: single
+    max_exceeded: silent
+    fields:
+      instant:
+        description: Window alarm (runs during the pending state too)
+      reason:
+        description: What happened
+    sequence:
+      - action: scene.create
+        data:
+          scene_id: cabinet_before_alarm
+          snapshot_entities:
+            - light.home_kitchen_light
+      - action: notify.mobile_app_nikos_s24
+        data:
+          title: "🚨 TRAGAKI ALARM"
+          message: "{{ reason | default('Alarm triggered') }} at {{ now().strftime('%H:%M') }}."
+          data:
+            ttl: 0
+            priority: high
+            channel: alarm_stream
+      # phone speaks out loud at full alarm volume (works in vibrate/silent)
+      - action: notify.mobile_app_nikos_s24
+        data:
+          message: TTS
+          data:
+            tts_text: "Tragaki alarm. {{ reason | default('Alarm triggered') }}."
+            media_stream: alarm_stream_max
+            ttl: 0
+            priority: high
+      # flash red until disarmed or the 5 minutes are over
+      - repeat:
+          while:
+            - condition: template
+              value_template: >-
+                {{ is_state('alarm_control_panel.tragaki_alarm', 'triggered') or
+                   (instant | default(false) and is_state('alarm_control_panel.tragaki_alarm', 'pending')) }}
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.home_kitchen_light
+              data:
+                rgb_color: [255, 0, 0]
+                brightness_pct: 100
+            - delay: "00:00:01.5"
+            - action: light.turn_on
+              target:
+                entity_id: light.home_kitchen_light
+              data:
+                rgb_color: [255, 0, 0]
+                brightness_pct: 5
+            - delay: "00:00:01.5"
+      # leave the Govee on white first, so its own button never brings back the red
+      - action: light.turn_on
+        target:
+          entity_id: light.home_kitchen_light
+        data:
+          color_temp_kelvin: 5000
+          brightness_pct: 100
+      - delay: "00:00:02"
+      - action: scene.turn_on
+        target:
+          entity_id: scene.cabinet_before_alarm
