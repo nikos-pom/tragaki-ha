@@ -20,6 +20,7 @@ script:
             - switch.bedroom_switch_up
             - light.home_kitchen_light
             - light.home_tv_light
+            - light.pc_back_light
             - light.tragaki_outdoor_lights
         continue_on_error: true
       # desk: night light (amber 3 %)
