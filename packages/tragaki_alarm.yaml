@@ -23,7 +23,8 @@ alarm_control_panel:
       delay_time: 0
 
 automation:
-  # 1) Sensor opens/moves while armed -> entry countdown + phone message
+  # 1) Main door / kitchen motion while armed -> entry countdown + phone message
+  #    (the main door is the ONLY door with an entry delay)
   - id: tragaki_alarm_sensors
     alias: Alarm – sensor while armed
     mode: queued
@@ -31,8 +32,6 @@ automation:
       - trigger: state
         entity_id:
           - binary_sensor.main_door_sensor_contact
-          - binary_sensor.back_door_sensor_contact
-          - binary_sensor.middle_door_contact          # door to the upper house (mum) – entry delay
           - binary_sensor.kitchen_motion_sensor_occupancy
         from: "off"
         to: "on"
@@ -52,15 +51,17 @@ automation:
             ttl: 0
             priority: high
 
-  # 1b) Windows: INSTANT alarm (no entry delay)
+  # 1b) Windows, back door, middle door: INSTANT alarm (no entry delay)
   - id: tragaki_alarm_windows_instant
-    alias: Alarm – window opened (instant)
+    alias: Alarm – instant (windows, back & middle door)
     mode: queued
     triggers:
       - trigger: state
         entity_id:
           - binary_sensor.sensor_living_room_window_contact
           - binary_sensor.sensor_bedroom_window_contact
+          - binary_sensor.back_door_sensor_contact
+          - binary_sensor.middle_door_contact          # door to the upper house
         from: "off"
         to: "on"
     conditions:
@@ -78,7 +79,7 @@ automation:
         data:
           variables:
             instant: true
-            reason: "{{ trigger.to_state.name | replace('[Sensor] ', '') }} opened"
+            reason: "{{ trigger.to_state.name | replace('[Sensor] ', '') | replace(' Sensor', '') | replace(' Door Door', ' Door') | replace(' Contact', '') }} opened"
 
   # 2) Status: rack LED colour + phone message on arm/disarm
   - id: tragaki_alarm_status
