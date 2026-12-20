@@ -59,6 +59,7 @@ automation:
       - trigger: state
         entity_id:
           - binary_sensor.sensor_living_room_window_contact
+          - binary_sensor.living_room_window_2_contact
           - binary_sensor.sensor_bedroom_window_contact
           - binary_sensor.back_door_sensor_contact
           - binary_sensor.middle_door_contact          # door to the upper house
@@ -116,7 +117,7 @@ automation:
               - if: >-
                   {{ trigger.to_state.state == 'arming' and
                      ['binary_sensor.main_door_sensor_contact', 'binary_sensor.back_door_sensor_contact', 'binary_sensor.middle_door_contact',
-                      'binary_sensor.sensor_living_room_window_contact', 'binary_sensor.sensor_bedroom_window_contact']
+                      'binary_sensor.sensor_living_room_window_contact', 'binary_sensor.living_room_window_2_contact', 'binary_sensor.sensor_bedroom_window_contact']
                      | select('is_state', 'on') | list | count > 0 }}
                 then:
                   - action: notify.mobile_app_nikos_s24
@@ -125,7 +126,7 @@ automation:
                       message: >-
                         Arming with
                         {{ ['binary_sensor.main_door_sensor_contact', 'binary_sensor.back_door_sensor_contact', 'binary_sensor.middle_door_contact',
-                            'binary_sensor.sensor_living_room_window_contact', 'binary_sensor.sensor_bedroom_window_contact']
+                            'binary_sensor.sensor_living_room_window_contact', 'binary_sensor.living_room_window_2_contact', 'binary_sensor.sensor_bedroom_window_contact']
                            | select('is_state', 'on') | map('state_attr', 'friendly_name')
                            | map('replace', '[Sensor] ', '') | join(' and ') }}
                         open – it will not be detected until it closes and opens again.
