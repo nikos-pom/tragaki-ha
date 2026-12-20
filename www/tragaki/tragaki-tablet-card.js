@@ -4,7 +4,7 @@
  * Install: /homeassistant/www/tragaki/tragaki-tablet-card.js
  * Resource: /local/tragaki/tragaki-tablet-card.js?v=1  (JavaScript module)
  */
-const TT_VERSION = '3.10.1';
+const TT_VERSION = '3.10.2';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left',
@@ -71,12 +71,12 @@ const E = {
   scene: 'sensor.energy_scene',
   garage: 'script.garage_press',
   winLiving: 'binary_sensor.sensor_living_room_window_contact',
-  winLiving2: 'binary_sensor.living_room_window_2_contact',
+  winBath: 'binary_sensor.sensor_bathroom_window_contact',
   winBedroom: 'binary_sensor.sensor_bedroom_window_contact',
 };
 const BATTERIES = [
   ['sensor.kitchen_motion_sensor_battery', 'Kitchen motion'], ['sensor.main_door_sensor_battery', 'Main door'],
-  ['sensor.back_door_sensor_battery', 'Back door'], ['sensor.middle_door_battery', 'Middle door'], ['sensor.living_room_window_2_battery', 'Living window 2'], ['sensor.kitchen_curtain_battery', 'Curtain'],
+  ['sensor.back_door_sensor_battery', 'Back door'], ['sensor.middle_door_battery', 'Middle door'], ['sensor.sensor_bathroom_window_battery', 'Bathroom window'], ['sensor.kitchen_curtain_battery', 'Curtain'],
   ['sensor.w100_living_room_battery', 'W100 thermostat'], ['sensor.wireless_switch_livingroom_battery', 'Living room switch'],
   ['sensor.zw_thermometer_battery', 'ZW thermometer'],
 ];
@@ -125,7 +125,7 @@ const LOG = {
   [E.cabinet]: ['Cabinet light'], [E.desk]: ['Desk light'], [E.tv]: ['TV backlight'],
   [E.hotWater]: ['Hot water'], [E.heatingSys]: ['Heating'], [E.alarm]: ['Alarm'],
   [E.mainDoor]: ['Main door'], [E.backDoor]: ['Back door'], [E.middleDoor]: ['Middle door'],
-  [E.winLiving]: ['Living room window'], [E.winLiving2]: ['Living room window 2'], [E.winBedroom]: ['Bedroom window'],
+  [E.winLiving]: ['Living room window'], [E.winBath]: ['Bathroom window'], [E.winBedroom]: ['Bedroom window'],
   [E.curtain]: ['Curtain'], [E.shutters]: ['Bedroom window'], 
 };
 
@@ -276,7 +276,7 @@ class TragakiTabletCard extends HTMLElement {
     const n = LOG[id]?.[0];
     if (!n || state === undefined) return null;
     if (id === E.alarm) return ALARM_NAME[state] ? `Alarm ${ALARM_NAME[state].toLowerCase()}` : null;
-    if (id === E.mainDoor || id === E.backDoor || id === E.middleDoor || id === E.winLiving || id === E.winLiving2 || id === E.winBedroom) return state === 'on' ? `${n} opened` : state === 'off' ? `${n} closed` : null;
+    if (id === E.mainDoor || id === E.backDoor || id === E.middleDoor || id === E.winLiving || id === E.winBath || id === E.winBedroom) return state === 'on' ? `${n} opened` : state === 'off' ? `${n} closed` : null;
     if (id === E.curtain || id === E.shutters) return state === 'open' ? `${n} opened` : state === 'closed' ? `${n} closed` : null;
     if (state === 'on') return `${n} on`;
     if (state === 'off') return `${n} off`;
@@ -446,7 +446,8 @@ class TragakiTabletCard extends HTMLElement {
     if (this._on(E.mainDoor)) p.push('Door open');
     if (this._on(E.backDoor)) p.push('Back door open');
     if (this._on(E.middleDoor)) p.push('Middle door open');
-    if (this._on(E.winLiving) || this._on(E.winLiving2)) p.push('Window open');
+    if (this._on(E.winLiving)) p.push('Window open');
+    if (this._on(E.winBath)) p.push('Bathroom window');
     if (this._on(E.winBedroom)) p.push('Bedroom window');
     if (this._st(E.zigbee) === 'off') p.push('Zigbee down');
     return p;
@@ -776,7 +777,7 @@ class TragakiTabletCard extends HTMLElement {
 
   // ---------- ALARM ----------
   _sensorCard(mot) {
-    const item = (ids, name, kind) => {
+    const item = (ids, name, kind, style = '') => {
       const list = [].concat(ids);
       const openId = list.find((x) => this._on(x));
       const id = openId || list[0];
@@ -785,17 +786,17 @@ class TragakiTabletCard extends HTMLElement {
       const st = kind === 'motion' ? (on ? 'Motion' : 'Clear') : (on ? 'Open' : 'Closed');
       const ago = this._ago(id);
       const cls = on ? (kind === 'motion' ? 'on' : 'alert') : 'safe';
-      return `<div class="lmini smn ${cls}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
+      return `<div class="lmini smn ${cls}" style="${style}" data-hold="more|${id}"><div class="ico"><ha-icon icon="${icon}"></ha-icon></div>
         <div class="lt"><div class="nm">${esc(name)}</div><div class="st">${st}${ago ? ' · ' + ago : ''}</div></div></div>`;
     };
-    const anyOpen = [E.mainDoor, E.backDoor, E.middleDoor, E.winLiving, E.winLiving2, E.winBedroom].filter((id) => this._on(id)).length;
+    const anyOpen = [E.mainDoor, E.backDoor, E.middleDoor, E.winLiving, E.winBath, E.winBedroom].filter((id) => this._on(id)).length;
     return `<div class="card lcard scard wide" style="grid-row:2/4;grid-column:4/6">
       <div class="lhead"><h3><ha-icon icon="mdi:shield-search"></ha-icon>Sensors <span>${anyOpen ? `${anyOpen} open` : 'all closed'}</span></h3></div>
       <div class="lgrid sgrid">
         ${item(E.mainDoor, 'Main door', 'door')}${item(E.backDoor, 'Back door', 'door')}
-        ${item([E.winLiving, E.winLiving2], 'Living rm', 'win')}${item(E.winBedroom, 'Bedroom', 'win')}
-        ${item(E.motion, 'Kitchen', 'motion')}
-        ${item(E.middleDoor, 'Middle door', 'door')}
+        ${item(E.middleDoor, 'Middle', 'door')}${item(E.winBath, 'Bathroom', 'win')}
+        ${item(E.winLiving, 'Living rm', 'win')}${item(E.winBedroom, 'Bedroom', 'win')}
+        ${item(E.motion, 'Kitchen motion', 'motion', 'grid-column:1/-1')}
       </div></div>`;
   }
 
@@ -1286,7 +1287,7 @@ const STAGE_HTML = `<div class="stage" data-mood="calm"><div class="stage-copy">
   </div><div class="stage-wx"></div></div>`;
 
 const CSS = `
-.tt .body .lgrid.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.tt .body .lgrid.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
 .lmini.smn{flex-direction:row;align-items:center;gap:10px;cursor:default}
 .tt .body .scard .lmini .ico{width:46px;height:46px;flex:none}.tt .body .scard .lmini .ico ha-icon{--mdc-icon-size:28px}
 .tt .body .scard .lmini .nm{font-size:21px;line-height:1.1}.tt .body .scard .lmini .st{font-size:16px;margin-top:2px;white-space:nowrap}
