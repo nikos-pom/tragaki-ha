@@ -1,0 +1,36 @@
+# Tragaki – PC back light (Govee H1AA2) follows the PC
+# PC = UniFi client "Nikos-Main-2" (device_tracker.nikos_main_2, wired, 10.0.0.41)
+
+automation:
+  - id: tragaki_pc_light_follow_pc
+    alias: PC back light follows the PC
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: device_tracker.nikos_main_2
+        to: home
+        id: "on"
+      - trigger: state
+        entity_id: device_tracker.nikos_main_2
+        to: not_home
+        id: "off"
+    conditions:
+      # ignore HA / UniFi restarts
+      - condition: template
+        value_template: "{{ trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: "on"
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.pc_back_light
+                data:
+                  brightness_pct: 30
+                  color_temp_kelvin: 5600
+        default:
+          - action: light.turn_off
+            target:
+              entity_id: light.pc_back_light
