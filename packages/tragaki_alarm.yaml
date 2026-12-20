@@ -221,6 +221,7 @@ script:
           scene_id: cabinet_before_alarm
           snapshot_entities:
             - light.home_kitchen_light
+            - light.pc_back_light
       - action: notify.mobile_app_nikos_s24
         data:
           title: "🚨 TRAGAKI ALARM"
@@ -248,14 +249,14 @@ script:
           sequence:
             - action: light.turn_on
               target:
-                entity_id: light.home_kitchen_light
+                entity_id: [light.home_kitchen_light, light.pc_back_light]
               data:
                 rgb_color: [255, 0, 0]
                 brightness_pct: 100
             - delay: "00:00:01.5"
             - action: light.turn_on
               target:
-                entity_id: light.home_kitchen_light
+                entity_id: [light.home_kitchen_light, light.pc_back_light]
               data:
                 rgb_color: [255, 0, 0]
                 brightness_pct: 5
@@ -263,7 +264,7 @@ script:
       # leave the Govee on white first, so its own button never brings back the red
       - action: light.turn_on
         target:
-          entity_id: light.home_kitchen_light
+          entity_id: [light.home_kitchen_light, light.pc_back_light]
         data:
           color_temp_kelvin: 5000
           brightness_pct: 100
