@@ -126,7 +126,7 @@ class TragakiV3Card extends HTMLElement {
     const light = this._config.theme !== 'dark';
     if (sc._th !== light) {
       sc._th = light; sc.classList.toggle('light', light); sc.classList.toggle('blur', light && this._config.blur === true);
-      sc.style.setProperty('--bgimg', `url("${this._config.background || '/local/tragaki/sunset.jpg?v=1'}")`);
+      sc.style.setProperty('--bgimg', `url("${this._config.background || '/local/tragaki/sunset.jpg?v=2'}")`);
     }
     sc.style.setProperty('--a', this._config.accent); sc.style.setProperty('--a2', light ? (this._config.accent_text_light || '#9A4426') : this._config.accent_text);
     morph(sc, this._header(room) + body + (this._ui.lpop && DEV[this._ui.lpop] ? this._lightPop(this._ui.lpop) : ''));
