@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.3.5';
+const V3 = '1.3.6';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -353,11 +353,6 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .light .lb.on{background:#fff;border:2px solid #AF634B}
 .light .lb .li{background:rgba(20,22,26,.06)}.light .lb.on .li{background:#AF634B}
 
-.dt.rg{overflow:hidden}.dt.rg>*{position:relative;z-index:1}
-.dt.rg>.bigl{position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-54%);font-size:260px;letter-spacing:-.04em;font-weight:700;line-height:1;color:rgba(255,255,255,.07);pointer-events:none}
-.light .dt.rg>.bigl{color:rgba(175,99,75,.42)}
-.light .dt.rg.on>.bigl{color:rgba(175,99,75,.6)}
-.light .dt.rg .lb{background:rgba(255,255,255,.42);border-color:rgba(20,22,26,.14)}.light .dt.rg .lb.on{background:rgba(255,255,255,.6);border:2px solid #AF634B}
 
 .tab.alm{color:#FF6B6B;font-weight:600}.tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
 .light .tab.alm{color:#C62828;font-weight:600}.light .tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
@@ -584,7 +579,7 @@ class TragakiV3Card extends HTMLElement {
         return `<button class="lb ${on ? 'on' : ''}" data-tap="light|${k}" data-hold="${k}" role="switch" aria-checked="${on}" aria-label="${esc(title)} ${esc(nm)}, ${this._lightState(k)}. Hold for more">
           <span class="li">${svg(DEV[k][4], 28, on ? '#fff' : 'var(--ic)')}</span><span style="min-width:0"><span class="ln">${esc(nm)}</span><span class="ls">${this._lightState(k)}</span></span></button>`;
       }).join('');
-      return `<section class="dt rg ${n ? 'on' : ''}" style="grid-column:span ${span}" aria-label="${esc(title)}"><span class="bigl" aria-hidden="true">${esc(title[0])}</span>
+      return `<section class="dt rg ${n ? 'on' : ''}" style="grid-column:span ${span}" aria-label="${esc(title)}">
         <div style="display:flex;width:100%;align-items:center;gap:12px"><span style="font-size:23px;color:var(--tx);white-space:nowrap">${esc(title)}</span>
           <span style="font-size:17px;white-space:nowrap;${n ? 'color:var(--a2);font-weight:500' : ''}" class="${n ? '' : 'muted'}">${n ? n + ' of ' + keys.length + ' on' : 'All off'}</span>
           <button class="swt ${n ? 'on' : ''}" style="margin-left:auto" data-tap="grp|${r}|${n ? 'off' : 'on'}" role="switch" aria-checked="${n > 0}" aria-label="All ${esc(title)} lights"><span></span></button></div>
