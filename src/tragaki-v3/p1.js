@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.3.2';
+const V3 = '1.3.3';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -53,7 +53,7 @@ const ALL_LIGHT_IDS = LIGHT_KEYS.flatMap((k) => DEV[k][0]);
 const ROOMS = [['kitchen', 'Kitchen', 'l_ceiling'], ['living', 'Living room', 'sofa'], ['bed', 'Bedroom', 'bed'], ['bath', 'Bath & hall', 'shower'], ['outside', 'Outside', 'l_lantern'], ['workshop', 'Workshop', 'printer']];
 const NAMES = Object.fromEntries(ROOMS.map((r) => [r[0], r[1]]));
 const PAGES = ROOMS.map((r) => r[0]);
-const TABS = [['home', 'Home'], ['rooms', 'Rooms'], ['lights', 'Lights'], ['cameras', 'Cameras'], ['climate', 'Climate'], ['weather', 'Weather'], ['alarm', 'Alarm'], ['system', 'System'], ['power', '']];
+const TABS = [['home', 'Home'], ['rooms', 'Rooms'], ['lights', 'Lights'], ['cameras', 'Cameras'], ['climate', 'Climate'], ['weather', 'Weather'], ['system', 'System'], ['alarm', 'Alarm'], ['power', '']];
 const CAMS = [
   ['camera.patio_main_door_high_resolution_channel', 'Main door', 'binary_sensor.patio_main_door_person_detected', 'binary_sensor.patio_main_door_motion'],
   ['camera.garage_dromos_high_resolution_channel', 'Road', 'binary_sensor.garage_dromos_person_detected', 'binary_sensor.garage_dromos_motion'],
