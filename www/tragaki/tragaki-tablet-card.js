@@ -1938,3 +1938,9 @@ customElements.define('tragaki-tablet-card', TragakiTabletCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'tragaki-tablet-card', name: 'Tragaki tablet', description: 'ChrisPom tablet screen' });
 console.info(`%c TRAGAKI-TABLET %c ${TT_VERSION} `, 'background:#f29a7c;color:#000;font-weight:700', 'background:#222;color:#fff');
+
+// Also load the Tablet v3 card (works even if the browser still has the old loader cached)
+if (!customElements.get('tragaki-v3-card')) {
+  const _v = new URL(import.meta.url).searchParams.get('v') || Date.now();
+  import(`/local/tragaki/tragaki-v3-card.js?v=${_v}`).catch((e) => console.error('tragaki-v3 load failed', e));
+}
