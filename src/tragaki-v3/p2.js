@@ -186,4 +186,18 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 
 .tab.alm{color:#FF6B6B;font-weight:600}.tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
 .light .tab.alm{color:#C62828;font-weight:600}.light .tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
+
+.light.dbg .clock,.light.dbg .sub,.light.dbg .inside,.light.dbg .inside b{color:#fff !important;text-shadow:none}
+.light.dbg::before{display:none}
+
+.light.dbg .card,.light.dbg .tile,.light.dbg .dt,.light.dbg .mz,.light.dbg .lt,.light.dbg .lr,.light.dbg .tab,.light.dbg .rb,.light.dbg .btn,.light.dbg .sbtn,.light.dbg .kp button{background:rgba(255,255,255,.93)}
+.light.dbg .card.on,.light.dbg .tile.on,.light.dbg .dt.on,.light.dbg .mz.on,.light.dbg .lt.on{background:linear-gradient(160deg,#FFE0CF,#FFF3EC)}
+.light.dbg .btn.sel,.light.dbg .sbtn.sel{background:#AF634B}
+.light.dbg .tab.on{background:#fff;border:3px solid #7A3A26;color:#7A3A26;font-weight:600}.light.dbg .tab.on svg{stroke:#7A3A26}
+.light.dbg .tab.alm.on{background:#C62828;border-color:#fff;color:#fff}
+
+.light.dbg .onbg,.light.dbg .onbg div{color:#fff !important}
+.light.dbg .swt:not(.on){background:rgba(20,22,26,.3)}.light.dbg .onbg .swt:not(.on){background:rgba(255,255,255,.45)}
+
+.light.dbg .rb.cur{background:#fff;border:3px solid #7A3A26;color:#7A3A26;font-weight:600}
 `;

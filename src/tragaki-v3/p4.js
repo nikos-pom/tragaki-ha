@@ -29,7 +29,7 @@
           <button class="btn ${this._movie() ? 'sel' : ''}" style="height:64px" data-tap="movie">${svg('movie', 24)}${this._movie() ? 'Movie on' : 'Movie'}</button>
           <button class="btn" style="height:64px;grid-column:1/3" data-tap="${this._lightsOn() ? 'alloff' : 'allon'}">${svg(this._lightsOn() ? 'power' : 'bulb', 24)}${this._lightsOn() ? 'All lights off · ' + this._lightsOn() + ' on' : 'All lights on'}</button></div></nav>
       <section aria-label="${sel[1]}" style="display:flex;flex-direction:column;gap:12px;min-height:0">
-        <div style="height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px">
+        <div class="onbg" style="height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px">
           <div><div style="font-size:34px;font-weight:300;color:var(--tx);line-height:1.1">${sel[1]}</div><div style="font-size:18px" class="muted">${nSel ? nSel + ' of ' + sel[2].length + ' on' : 'All off'}</div></div>
           <button class="swt ${nSel ? 'on' : ''}" data-tap="grp|${sel[0]}|${nSel ? 'off' : 'on'}" role="switch" aria-checked="${nSel > 0}" aria-label="Whole ${sel[1]}"><span></span></button></div>
         <div style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:${sel[2].length > 2 ? 'minmax(0,1fr)' : '240px'};gap:12px;align-content:start">${tiles}</div></section></main>`;

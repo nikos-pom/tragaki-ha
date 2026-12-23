@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.3.6';
+const V3 = '1.4.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -356,6 +356,20 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 
 .tab.alm{color:#FF6B6B;font-weight:600}.tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
 .light .tab.alm{color:#C62828;font-weight:600}.light .tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
+
+.light.dbg .clock,.light.dbg .sub,.light.dbg .inside,.light.dbg .inside b{color:#fff !important;text-shadow:none}
+.light.dbg::before{display:none}
+
+.light.dbg .card,.light.dbg .tile,.light.dbg .dt,.light.dbg .mz,.light.dbg .lt,.light.dbg .lr,.light.dbg .tab,.light.dbg .rb,.light.dbg .btn,.light.dbg .sbtn,.light.dbg .kp button{background:rgba(255,255,255,.93)}
+.light.dbg .card.on,.light.dbg .tile.on,.light.dbg .dt.on,.light.dbg .mz.on,.light.dbg .lt.on{background:linear-gradient(160deg,#FFE0CF,#FFF3EC)}
+.light.dbg .btn.sel,.light.dbg .sbtn.sel{background:#AF634B}
+.light.dbg .tab.on{background:#fff;border:3px solid #7A3A26;color:#7A3A26;font-weight:600}.light.dbg .tab.on svg{stroke:#7A3A26}
+.light.dbg .tab.alm.on{background:#C62828;border-color:#fff;color:#fff}
+
+.light.dbg .onbg,.light.dbg .onbg div{color:#fff !important}
+.light.dbg .swt:not(.on){background:rgba(20,22,26,.3)}.light.dbg .onbg .swt:not(.on){background:rgba(255,255,255,.45)}
+
+.light.dbg .rb.cur{background:#fff;border:3px solid #7A3A26;color:#7A3A26;font-weight:600}
 `;
 
 DEV.garage = [[E.garage], 'Garage door', 'garage', 'outside', 'garage'];
@@ -486,8 +500,8 @@ class TragakiV3Card extends HTMLElement {
     const sc = this.shadowRoot.querySelector('.screen');
     const light = this._config.theme !== 'dark';
     if (sc._th !== light) {
-      sc._th = light; sc.classList.toggle('light', light); sc.classList.toggle('blur', light && this._config.blur === true);
-      sc.style.setProperty('--bgimg', `url("${this._config.background || '/local/tragaki/sunset.jpg?v=2'}")`);
+      sc._th = light; sc.classList.toggle('light', light); sc.classList.toggle('dbg', light && this._config.dark_background !== false); sc.classList.toggle('blur', light && this._config.blur === true);
+      sc.style.setProperty('--bgimg', `url("${this._config.background || '/local/tragaki/bg-terracotta.jpg?v=1'}")`);
     }
     sc.style.setProperty('--a', this._config.accent); sc.style.setProperty('--a2', light ? (this._config.accent_text_light || '#9A4426') : this._config.accent_text);
     morph(sc, this._header(room) + body + (this._ui.lpop && DEV[this._ui.lpop] ? this._lightPop(this._ui.lpop) : ''));
@@ -749,7 +763,7 @@ class TragakiV3Card extends HTMLElement {
           <button class="btn ${this._movie() ? 'sel' : ''}" style="height:64px" data-tap="movie">${svg('movie', 24)}${this._movie() ? 'Movie on' : 'Movie'}</button>
           <button class="btn" style="height:64px;grid-column:1/3" data-tap="${this._lightsOn() ? 'alloff' : 'allon'}">${svg(this._lightsOn() ? 'power' : 'bulb', 24)}${this._lightsOn() ? 'All lights off · ' + this._lightsOn() + ' on' : 'All lights on'}</button></div></nav>
       <section aria-label="${sel[1]}" style="display:flex;flex-direction:column;gap:12px;min-height:0">
-        <div style="height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px">
+        <div class="onbg" style="height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px">
           <div><div style="font-size:34px;font-weight:300;color:var(--tx);line-height:1.1">${sel[1]}</div><div style="font-size:18px" class="muted">${nSel ? nSel + ' of ' + sel[2].length + ' on' : 'All off'}</div></div>
           <button class="swt ${nSel ? 'on' : ''}" data-tap="grp|${sel[0]}|${nSel ? 'off' : 'on'}" role="switch" aria-checked="${nSel > 0}" aria-label="Whole ${sel[1]}"><span></span></button></div>
         <div style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:${sel[2].length > 2 ? 'minmax(0,1fr)' : '240px'};gap:12px;align-content:start">${tiles}</div></section></main>`;
