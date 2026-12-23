@@ -157,10 +157,10 @@
     }).join('');
     const col = trig ? 'var(--badtx)' : armed ? 'var(--a2)' : pend ? 'var(--warn)' : 'var(--ok)';
     return `<main class="main">
-      <section class="card" style="width:430px;flex:none;display:flex;flex-direction:column;gap:14px;padding:20px" aria-label="Keypad">
+      <section class="card" style="width:650px;flex:none;display:flex;flex-direction:column;gap:14px;padding:20px" aria-label="Keypad">
         <div class="code" aria-live="polite">${n ? Array.from({ length: n }, () => '<i></i>').join('') : (this._msg || 'Enter code')}</div>
-        <div class="kp">${kp}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto">
+        <div class="kp" style="flex:1;min-height:0;grid-auto-rows:1fr">${kp}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <button class="btn ${armed ? 'sel' : ''}" style="height:72px;font-size:24px" data-tap="arm">${svg('lock', 26)}Arm</button>
           <button class="btn" style="height:72px;font-size:24px;border-color:#4ED19A" data-tap="disarm">${svg('shieldok', 26)}Disarm</button></div></section>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">

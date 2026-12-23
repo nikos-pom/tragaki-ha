@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.3.4';
+const V3 = '1.3.5';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -283,8 +283,8 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .label{position:absolute;padding:8px 14px;border-radius:999px;background:rgba(10,12,16,.72);font-size:19px;color:#fff;display:inline-flex;align-items:center;gap:10px}
 /* alarm keypad */
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.kp button{height:84px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:38px;color:#fff;padding:0}
-.kp button.fn{font-size:24px;color:var(--a2)}
+.kp button{height:auto;min-height:0;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:54px;font-weight:500;color:#fff;padding:0}
+.kp button.fn{font-size:40px;color:var(--a2)}
 .code{height:72px;border-radius:20px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:16px;font-size:24px;color:#9CA2AA}
 .code i{width:20px;height:20px;border-radius:50%;background:#fff}
 .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.bar>i{display:block;height:100%;border-radius:999px;background:var(--a)}
@@ -882,10 +882,10 @@ class TragakiV3Card extends HTMLElement {
     }).join('');
     const col = trig ? 'var(--badtx)' : armed ? 'var(--a2)' : pend ? 'var(--warn)' : 'var(--ok)';
     return `<main class="main">
-      <section class="card" style="width:430px;flex:none;display:flex;flex-direction:column;gap:14px;padding:20px" aria-label="Keypad">
+      <section class="card" style="width:650px;flex:none;display:flex;flex-direction:column;gap:14px;padding:20px" aria-label="Keypad">
         <div class="code" aria-live="polite">${n ? Array.from({ length: n }, () => '<i></i>').join('') : (this._msg || 'Enter code')}</div>
-        <div class="kp">${kp}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto">
+        <div class="kp" style="flex:1;min-height:0;grid-auto-rows:1fr">${kp}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <button class="btn ${armed ? 'sel' : ''}" style="height:72px;font-size:24px" data-tap="arm">${svg('lock', 26)}Arm</button>
           <button class="btn" style="height:72px;font-size:24px;border-color:#4ED19A" data-tap="disarm">${svg('shieldok', 26)}Disarm</button></div></section>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">

@@ -113,8 +113,8 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .label{position:absolute;padding:8px 14px;border-radius:999px;background:rgba(10,12,16,.72);font-size:19px;color:#fff;display:inline-flex;align-items:center;gap:10px}
 /* alarm keypad */
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.kp button{height:84px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:38px;color:#fff;padding:0}
-.kp button.fn{font-size:24px;color:var(--a2)}
+.kp button{height:auto;min-height:0;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:54px;font-weight:500;color:#fff;padding:0}
+.kp button.fn{font-size:40px;color:var(--a2)}
 .code{height:72px;border-radius:20px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:16px;font-size:24px;color:#9CA2AA}
 .code i{width:20px;height:20px;border-radius:50%;background:#fff}
 .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.bar>i{display:block;height:100%;border-radius:999px;background:var(--a)}
