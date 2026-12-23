@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.0.0';
+const V3 = '1.1.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -136,9 +136,9 @@ const WXI = {
   wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',
 };
 const WXK = { 'clear-night': 'moon', cloudy: 'cloud', exceptional: 'storm', fog: 'fog', hail: 'snow', lightning: 'storm', 'lightning-rainy': 'storm', partlycloudy: 'part', pouring: 'rain', rainy: 'rain', snowy: 'snow', 'snowy-rainy': 'snow', sunny: 'sun', windy: 'wind', 'windy-variant': 'wind' };
-const wxIcon = (cond, size = 40, color = '#E8E6E3') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[WXK[cond] || 'cloud']}</svg>`;
+const wxIcon = (cond, size = 40, color = 'var(--ic)') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[WXK[cond] || 'cloud']}</svg>`;
 const BEAR = (b) => (b == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((+b % 360) / 45)) % 8]);
-const svg = (k, size = 28, color = '#E8E6E3') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.bulb}</svg>`;
+const svg = (k, size = 28, color = 'var(--ic)') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.bulb}</svg>`;
 
 // Patch the live DOM to match new HTML instead of replacing it.
 function morph(target, html) {

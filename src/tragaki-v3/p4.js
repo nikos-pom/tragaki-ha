@@ -6,9 +6,9 @@
     const sel = RL.find((r) => r[0] === this._ui.lsel) || RL[0];
     const rows = RL.map(([rk, name, keys]) => {
       const n = keys.filter((k) => this._on(k)).length; const cur = rk === sel[0];
-      const dots = keys.map((k) => `<button class="rd ${this._on(k) ? 'on' : ''}" data-tap="light|${k}" aria-label="${esc(DEV[k][1])}, ${this._on(k) ? 'on' : 'off'}">${svg(DEV[k][4], 22, this._on(k) ? '#FBF7EF' : '#E8E6E3')}</button>`).join('');
+      const dots = keys.map((k) => `<button class="rd ${this._on(k) ? 'on' : ''}" data-tap="light|${k}" aria-label="${esc(DEV[k][1])}, ${this._on(k) ? 'on' : 'off'}">${svg(DEV[k][4], 22, this._on(k) ? '#FBF7EF' : 'var(--ic)')}</button>`).join('');
       return `<div class="lr ${cur ? 'cur' : ''} ${n ? 'lit' : ''}"><button data-tap="lsel|${rk}" ${cur ? 'aria-current="page"' : ''} style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:none;background:transparent;padding:0;text-align:left">
-        <span class="hm">${svg('house', 22, n ? 'var(--a2)' : '#E8E6E3')}</span><span style="min-width:0"><span style="display:block;font-size:21px;color:#fff;white-space:nowrap">${name}</span>
+        <span class="hm">${svg('house', 22, n ? 'var(--a2)' : 'var(--ic)')}</span><span style="min-width:0"><span style="display:block;font-size:21px;color:var(--tx);white-space:nowrap">${name}</span>
         <span style="display:block;font-size:16px" class="muted">${n ? n + ' of ' + keys.length + ' on' : 'All off'}</span></span></button><div style="display:flex;gap:6px">${dots}</div></div>`;
     }).join('');
     const nSel = sel[2].filter((k) => this._on(k)).length;
@@ -17,9 +17,9 @@
       const ticks = Array.from({ length: 16 }, (_, i) => `<i class="${i % 4 === 3 ? 'big' : ''} ${on && Math.round((i / 15) * 100) <= pct ? 'lit' : ''}"></i>`).join('');
       const dv = k === 'tv' ? `<button class="sbtn ${this._isOn(E.dreamview) ? 'sel' : ''}" style="height:44px;font-size:16px;margin-left:auto;margin-right:10px" data-tap="tgl|${E.dreamview}" aria-pressed="${this._isOn(E.dreamview)}">DreamView</button>` : '';
       return `<div class="lt ${on ? 'on' : ''}" data-hold="${k}">
-        <div style="display:flex;align-items:center"><span class="ci">${svg(DEV[k][4], 30, on ? 'var(--a2)' : '#E8E6E3')}</span>${dv}
+        <div style="display:flex;align-items:center"><span class="ci">${svg(DEV[k][4], 30, on ? 'var(--a2)' : 'var(--ic)')}</span>${dv}
           <button class="swt ${on ? 'on' : ''}" style="${dv ? '' : 'margin-left:auto'}" data-tap="light|${k}" role="switch" aria-checked="${on}" aria-label="${name}"><span></span></button></div>
-        <div style="margin-top:12px"><div style="font-size:24px;color:#fff">${name}</div><div style="font-size:18px;color:${on ? 'var(--a2)' : '#B8BDC4'}">${this._lightState(k)}</div></div>
+        <div style="margin-top:12px"><div style="font-size:24px;color:var(--tx)">${name}</div><div style="font-size:18px;color:${on ? 'var(--a2)' : 'var(--mu)'}">${this._lightState(k)}</div></div>
         ${dim ? `<div class="tk" style="margin-top:auto" data-slideh="${k}" role="slider" aria-label="${name} brightness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="row">${ticks}</div>${on ? `<span class="kn" style="left:${pct}%"></span>` : ''}</div>` : ''}</div>`;
     }).join('');
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:420px 1fr;gap:30px">
@@ -30,7 +30,7 @@
           <button class="btn" style="height:64px;grid-column:1/3" data-tap="${this._lightsOn() ? 'alloff' : 'allon'}">${svg(this._lightsOn() ? 'power' : 'bulb', 24)}${this._lightsOn() ? 'All lights off · ' + this._lightsOn() + ' on' : 'All lights on'}</button></div></nav>
       <section aria-label="${sel[1]}" style="display:flex;flex-direction:column;gap:12px;min-height:0">
         <div style="height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px">
-          <div><div style="font-size:34px;font-weight:300;color:#fff;line-height:1.1">${sel[1]}</div><div style="font-size:18px" class="muted">${nSel ? nSel + ' of ' + sel[2].length + ' on' : 'All off'}</div></div>
+          <div><div style="font-size:34px;font-weight:300;color:var(--tx);line-height:1.1">${sel[1]}</div><div style="font-size:18px" class="muted">${nSel ? nSel + ' of ' + sel[2].length + ' on' : 'All off'}</div></div>
           <button class="swt ${nSel ? 'on' : ''}" data-tap="grp|${sel[0]}|${nSel ? 'off' : 'on'}" role="switch" aria-checked="${nSel > 0}" aria-label="Whole ${sel[1]}"><span></span></button></div>
         <div style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:${sel[2].length > 2 ? 'minmax(0,1fr)' : '240px'};gap:12px;align-content:start">${tiles}</div></section></main>`;
   }
@@ -56,7 +56,7 @@
     }
     const paused = this._camPaused;
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;position:relative">${big || tiles}
-      ${paused ? '<button class="btn" data-tap="camwake" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:72px;padding:0 30px;background:rgba(10,12,16,.85)">Paused to save power · tap to refresh</button>' : ''}</main>`;
+      ${paused ? '<button class="btn" data-tap="camwake" style="color:#fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:72px;padding:0 30px;background:rgba(10,12,16,.85)">Paused to save power · tap to refresh</button>' : ''}</main>`;
   }
 
   _camRefresh(first) {
@@ -84,20 +84,20 @@
     const tm = (id) => (this._st(id) || '').slice(0, 5) || '–';
     const step = (label, val, tap) => `<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl2">${label}</div>
       <div style="display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:center"><button class="sbtn" style="height:68px;font-size:30px" data-tap="${tap}|-0.5" aria-label="Lower ${label}">−</button>
-        <div style="text-align:center;font-size:44px;font-weight:300;color:#fff">${val ?? '–'}°</div><button class="sbtn" style="height:68px;font-size:30px" data-tap="${tap}|0.5" aria-label="Raise ${label}">+</button></div></div>`;
+        <div style="text-align:center;font-size:44px;font-weight:300;color:var(--tx)">${val ?? '–'}°</div><button class="sbtn" style="height:68px;font-size:30px" data-tap="${tap}|0.5" aria-label="Raise ${label}">+</button></div></div>`;
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
       <section class="card ${sys ? 'on' : ''}" style="display:flex;flex-direction:column;gap:14px;padding:22px" aria-label="Heating">
         <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lbl2">Oil burner</div><div class="h2" style="font-size:28px">Heating</div></div>
           <button class="swt ${sys ? 'on' : ''}" data-tap="tgl|${E.heatingSys}" role="switch" aria-checked="${sys}" aria-label="Heating"><span></span></button></div>
-        <div><div class="lbl2">Inside now</div><div style="font-size:84px;font-weight:300;line-height:1;color:#fff">${this._num(E.temp)}°</div>
-          <div style="font-size:20px;margin-top:6px;color:${burner ? '#FF9A5A' : sys ? 'var(--a2)' : '#B8BDC4'}">${!sys ? 'Off' : burner && !hw ? 'Burner running' : 'Waiting · burner off'}</div></div>
+        <div><div class="lbl2">Inside now</div><div style="font-size:84px;font-weight:300;line-height:1;color:var(--tx)">${this._num(E.temp)}°</div>
+          <div style="font-size:20px;margin-top:6px;color:${burner ? 'var(--hot)' : sys ? 'var(--a2)' : 'var(--mu)'}">${!sys ? 'Off' : burner && !hw ? 'Burner running' : 'Waiting · burner off'}</div></div>
         <div style="margin-top:auto">${step('Set to', target, `temp|${E.climate}`)}</div>
         <div class="row" style="font-size:18px"><span class="muted">Burner today</span><span class="white">${hrs(E.burnHeat)} · ${this._num(E.oil, 1)} L</span></div></section>
       <section class="card ${hw ? 'on' : ''}" style="display:flex;flex-direction:column;gap:14px;padding:22px" aria-label="Hot water">
         <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lbl2">Boiler</div><div class="h2" style="font-size:28px">Hot water</div></div>
           <button class="swt ${hw ? 'on' : ''}" data-tap="tgl|${E.hotWater}" role="switch" aria-checked="${hw}" aria-label="Hot water"><span></span></button></div>
-        <span style="width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:10px auto;background:${hw ? 'rgba(175,99,75,.35)' : 'rgba(255,255,255,.07)'}">${svg('drop', 64, hw ? 'var(--a2)' : '#E8E6E3')}</span>
-        <div style="text-align:center;font-size:26px;color:${hw ? 'var(--a2)' : '#B8BDC4'}">${hw ? 'Heating water' : 'Off'}</div>
+        <span style="width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:10px auto;background:${hw ? 'rgba(175,99,75,.35)' : 'var(--soft)'}">${svg('drop', 64, hw ? 'var(--a2)' : 'var(--ic)')}</span>
+        <div style="text-align:center;font-size:26px;color:${hw ? 'var(--a2)' : 'var(--mu)'}">${hw ? 'Heating water' : 'Off'}</div>
         <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
           <div class="row"><span class="muted">Burner for water today</span><span class="white">${hrs(E.burnWater)}</span></div>
           <div class="row"><span class="muted">Boiler relay</span><span class="white">${this._num(E.boilerT, 0)}°</span></div></div></section>
@@ -117,19 +117,19 @@
     const daily = (this._fc && this._fc.daily) || [];
     const hourly = ((this._fc && this._fc.hourly) || []).slice(0, 10);
     const day0 = daily[0] || {};
-    const info = (l, v) => `<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px" class="dim">${l}</span><span style="font-size:23px;color:#fff">${v}</span></div>`;
+    const info = (l, v) => `<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px" class="dim">${l}</span><span style="font-size:23px;color:var(--tx)">${v}</span></div>`;
     const hours = hourly.map((f) => { const d = new Date(f.datetime); return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0">
-        <span style="font-size:17px" class="dim">${pad(d.getHours())}:00</span>${wxIcon(f.condition, 34)}<span style="font-size:22px;color:#fff">${Math.round(f.temperature)}°</span>
-        <span style="font-size:15px;color:${(f.precipitation_probability || 0) >= 40 ? 'var(--a2)' : '#9CA2AA'}">${f.precipitation_probability != null ? f.precipitation_probability + '%' : ''}</span></div>`; }).join('');
+        <span style="font-size:17px" class="dim">${pad(d.getHours())}:00</span>${wxIcon(f.condition, 34)}<span style="font-size:22px;color:var(--tx)">${Math.round(f.temperature)}°</span>
+        <span style="font-size:15px;color:${(f.precipitation_probability || 0) >= 40 ? 'var(--a2)' : 'var(--mu)'}">${f.precipitation_probability != null ? f.precipitation_probability + '%' : ''}</span></div>`; }).join('');
     const days = daily.slice(0, 6).map((f, i) => { const d = new Date(f.datetime); const name = i === 0 ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' });
       return `<div class="card ${i === 0 ? 'on' : ''}" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 6px">
-        <span style="font-size:21px;color:#fff">${name}</span>${wxIcon(f.condition, 60)}
-        <span style="font-size:34px;font-weight:300;color:#fff">${Math.round(f.temperature)}°</span><span style="font-size:19px" class="dim">${f.templow != null ? Math.round(f.templow) + '°' : ''}</span>
-        <span style="font-size:16px;color:${(f.precipitation || 0) > 0.5 ? 'var(--a2)' : '#9CA2AA'}">${f.precipitation != null ? f.precipitation + ' mm' : ''}</span></div>`; }).join('');
+        <span style="font-size:21px;color:var(--tx)">${name}</span>${wxIcon(f.condition, 60)}
+        <span style="font-size:34px;font-weight:300;color:var(--tx)">${Math.round(f.temperature)}°</span><span style="font-size:19px" class="dim">${f.templow != null ? Math.round(f.templow) + '°' : ''}</span>
+        <span style="font-size:16px;color:${(f.precipitation || 0) > 0.5 ? 'var(--a2)' : 'var(--mu)'}">${f.precipitation != null ? f.precipitation + ' mm' : ''}</span></div>`; }).join('');
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:440px 1fr;grid-template-rows:auto 1fr;gap:12px">
       <section class="card" style="grid-row:1/3;padding:24px;display:flex;flex-direction:column;gap:18px" aria-label="Weather now">
         <div class="lbl2">Tragaki · now</div>
-        <div style="display:flex;align-items:center;gap:20px">${wxIcon(cond, 100, '#fff')}<div><div style="font-size:88px;font-weight:300;line-height:1;color:#fff">${a.temperature != null ? Math.round(a.temperature) : '–'}°</div>
+        <div style="display:flex;align-items:center;gap:20px">${wxIcon(cond, 100, 'var(--tx)')}<div><div style="font-size:88px;font-weight:300;line-height:1;color:var(--tx)">${a.temperature != null ? Math.round(a.temperature) : '–'}°</div>
           <div style="font-size:24px" class="muted">${esc(WX[cond] || cond || '')}</div></div></div>
         <div style="font-size:20px" class="muted">${day0.temperature != null ? 'Today ' + Math.round(day0.temperature) + '° / ' + (day0.templow != null ? Math.round(day0.templow) + '°' : '–') : ''}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto">
@@ -151,11 +151,11 @@
       const st = kind === 'motion' ? (on ? 'Motion' : 'Clear') : (on ? 'Open' : 'Closed');
       const ic = kind === 'door' ? 'door' : kind === 'window' ? 'window' : 'motion';
       const bad = on && kind !== 'motion';
-      return `<div class="tile ${bad ? '' : ''}" style="display:flex;align-items:center;gap:14px;padding:14px 16px;${bad ? 'border-color:#E5484D;background:linear-gradient(160deg,#5a1a1a,#2a1414)' : ''}">
-        <span class="ci" style="${bad ? 'background:#E5484D' : on ? 'background:rgba(175,99,75,.35)' : 'background:rgba(78,209,154,.18)'}">${svg(ic, 28, bad ? '#2a0606' : on ? 'var(--a2)' : '#4ED19A')}</span>
-        <div style="min-width:0"><div style="font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</div><div style="font-size:17px" class="muted">${st} · ${this._ago(this._s(id)?.last_changed)}</div></div></div>`;
+      return `<div class="tile ${bad ? '' : ''}" style="display:flex;align-items:center;gap:14px;padding:14px 16px;${bad ? 'border-color:#E5484D;background:var(--badbg)' : ''}">
+        <span class="ci" style="${bad ? 'background:#E5484D' : on ? 'background:rgba(175,99,75,.35)' : 'background:rgba(78,209,154,.18)'}">${svg(ic, 28, bad ? '#2a0606' : on ? 'var(--a2)' : 'var(--ok)')}</span>
+        <div style="min-width:0"><div style="font-size:21px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</div><div style="font-size:17px" class="muted">${st} · ${this._ago(this._s(id)?.last_changed)}</div></div></div>`;
     }).join('');
-    const col = trig ? '#FF8A8A' : armed ? 'var(--a2)' : pend ? '#FFC36B' : '#4ED19A';
+    const col = trig ? 'var(--badtx)' : armed ? 'var(--a2)' : pend ? 'var(--warn)' : 'var(--ok)';
     return `<main class="main">
       <section class="card" style="width:430px;flex:none;display:flex;flex-direction:column;gap:14px;padding:20px" aria-label="Keypad">
         <div class="code" aria-live="polite">${n ? Array.from({ length: n }, () => '<i></i>').join('') : (this._msg || 'Enter code')}</div>
@@ -164,8 +164,8 @@
           <button class="btn ${armed ? 'sel' : ''}" style="height:72px;font-size:24px" data-tap="arm">${svg('lock', 26)}Arm</button>
           <button class="btn" style="height:72px;font-size:24px;border-color:#4ED19A" data-tap="disarm">${svg('shieldok', 26)}Disarm</button></div></section>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
-        <section class="card ${armed ? 'on' : ''}" style="display:flex;align-items:center;gap:24px;padding:22px 26px;${trig ? 'border-color:#E5484D;background:linear-gradient(160deg,#5a1a1a,#2a1414)' : ''}" aria-label="Alarm status">
-          <span style="width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07)">${svg(armed || trig ? 'lock' : 'shieldok', 60, col)}</span>
+        <section class="card ${armed ? 'on' : ''}" style="display:flex;align-items:center;gap:24px;padding:22px 26px;${trig ? 'border-color:#E5484D;background:var(--badbg)' : ''}" aria-label="Alarm status">
+          <span style="width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:var(--soft)">${svg(armed || trig ? 'lock' : 'shieldok', 60, col)}</span>
           <div><div style="font-size:52px;font-weight:500;line-height:1;color:${col}">${esc((ALARM[al] || al || '–').toUpperCase())}</div>
             <div style="font-size:21px;margin-top:8px" class="muted">${armed ? 'Doors, windows and motion are watched' : trig ? 'Enter the code to stop it' : pend ? 'Enter the code' : 'Doors and motion are not watched'}</div></div></section>
         <section style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px" aria-label="Sensors">${sens}</section></div></main>`;
@@ -201,7 +201,7 @@
     const offN = st.filter(([id, x]) => x.state === 'unavailable' && /^(light|cover|climate|camera|switch|binary_sensor)\./.test(id)).length;
     const netOk = this._isOn(E.internet) && this._isOn(E.z2m) && this._isOn(E.zigbee);
     const bk = new Date(this._st(E.bkLast));
-    const g = (hi, label, big, sub) => `<div class="card ${hi ? 'on' : ''}" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px"><span class="lbl2">${label}</span><span style="font-size:26px;color:#fff;line-height:1.2">${big}</span><span style="font-size:17px" class="muted">${sub}</span></div>`;
+    const g = (hi, label, big, sub) => `<div class="card ${hi ? 'on' : ''}" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px"><span class="lbl2">${label}</span><span style="font-size:26px;color:var(--tx);line-height:1.2">${big}</span><span style="font-size:17px" class="muted">${sub}</span></div>`;
     const f = this._ui.flt;
     const rows = (this._log || []).filter((e) => f === 'all' || e.k === f).slice(0, 50);
     const bats = BATTERIES.map(([id, name]) => { const v = parseFloat(this._st(id)); return [name, v]; }).filter((b) => !isNaN(b[1])).sort((a, b) => a[1] - b[1]);
@@ -216,9 +216,9 @@
           <div style="display:flex;gap:6px">${FILTERS.map(([kk, nn]) => `<button class="sbtn ${f === kk ? 'sel' : ''}" style="height:44px;font-size:16px;border-radius:999px" data-tap="flt|${kk}" aria-pressed="${f === kk}">${nn}</button>`).join('')}</div></div>
         <div class="scroll" style="flex:1;min-height:0">${rows.map((e) => `<div class="lrow"><span class="dim">${e.t}</span><span class="dot ${e.k === 'light' ? 'on' : e.k === 'sec' ? 'red' : ''}"></span><span>${esc(e.x)}</span></div>`).join('') || `<div class="muted" style="font-size:19px">${this._log ? 'Nothing yet' : 'Loading…'}</div>`}</div></section>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;min-height:0;padding:18px 20px" aria-label="Batteries">
-        <span class="h2">Batteries</span><div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">${bats.map(([nm, v]) => `<div class="row" style="font-size:18px"><span>${esc(nm)}</span><span style="color:${v < 20 ? '#FF8A8A' : v < 40 ? '#FFC36B' : '#fff'}">${Math.round(v)}%</span></div>`).join('')}</div></section>
+        <span class="h2">Batteries</span><div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">${bats.map(([nm, v]) => `<div class="row" style="font-size:18px"><span>${esc(nm)}</span><span style="color:${v < 20 ? 'var(--badtx)' : v < 40 ? 'var(--warn)' : 'var(--tx)'}">${Math.round(v)}%</span></div>`).join('')}</div></section>
       <section class="card" style="display:flex;flex-direction:column;gap:12px;padding:18px 20px" aria-label="This tablet">
-        <span class="h2">This tablet</span><div style="font-size:40px;font-weight:300;color:#fff">${isNaN(tb) ? '–' : Math.round(tb) + '%'}</div><div style="font-size:17px" class="muted">Battery · kitchen</div>
+        <span class="h2">This tablet</span><div style="font-size:40px;font-weight:300;color:var(--tx)">${isNaN(tb) ? '–' : Math.round(tb) + '%'}</div><div style="font-size:17px" class="muted">Battery · kitchen</div>
         <button class="btn" style="height:58px;margin-top:auto" data-tap="press|${E.tabRestart}|Restarting…">Restart browser</button>
         <button class="btn" style="height:58px" data-tap="press|${E.tabCache}|Cache cleared">Clear cache</button>
         <div style="font-size:15px" class="dim">${esc(this._msg2 || 'Tablet v3 · card ' + V3)}</div></section></main>`;
@@ -255,10 +255,10 @@
         <path d="${line}L${cw},${ch}L0,${ch}Z" fill="url(#pg)"/><path d="${line}" fill="none" stroke="#F0B49E" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
     }
     const part = (label, id) => `<div class="row"><span class="muted">${label}</span><span class="white" style="font-size:24px">${kw(parseFloat(this._st(id)))}</span></div>`;
-    const stat = (label, val, sub) => `<div class="card" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px"><span class="lbl2">${label}</span><span style="font-size:34px;font-weight:300;color:#fff;line-height:1.15">${val}</span><span style="font-size:18px" class="muted">${sub}</span></div>`;
+    const stat = (label, val, sub) => `<div class="card" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px"><span class="lbl2">${label}</span><span style="font-size:34px;font-weight:300;color:var(--tx);line-height:1.15">${val}</span><span style="font-size:18px" class="muted">${sub}</span></div>`;
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:380px 1fr;grid-template-rows:1fr auto;gap:12px">
       <section class="card on" style="display:flex;flex-direction:column;gap:14px;padding:22px" aria-label="Now">
-        <div class="lbl2">Whole house now</div><div style="display:flex;align-items:center;gap:12px">${svg('bolt', 50, 'var(--a2)')}<span style="font-size:68px;font-weight:300;color:#fff;line-height:1">${kw(W)}</span></div>
+        <div class="lbl2">Whole house now</div><div style="display:flex;align-items:center;gap:12px">${svg('bolt', 50, 'var(--a2)')}<span style="font-size:68px;font-weight:300;color:var(--tx);line-height:1">${kw(W)}</span></div>
         <div style="margin-top:auto;display:flex;flex-direction:column;gap:14px">${part('House meter', E.homeW)}${part('PC &amp; Daikin', E.acW)}${part('Rack', E.rackW)}</div></section>
       <section class="card" style="display:flex;flex-direction:column;gap:10px;padding:20px 22px" aria-label="Last 24 hours">
         <div style="display:flex;justify-content:space-between"><span class="h2">Last 24 hours</span><span style="font-size:19px" class="muted">Peak today ${pw.peak ? kw(pw.peak) : '–'}</span></div>

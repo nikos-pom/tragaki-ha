@@ -123,7 +123,12 @@ class TragakiV3Card extends HTMLElement {
       this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="screen"></div></div>`;
     }
     const sc = this.shadowRoot.querySelector('.screen');
-    sc.style.setProperty('--a', this._config.accent); sc.style.setProperty('--a2', this._config.accent_text);
+    const light = this._config.theme !== 'dark';
+    if (sc._th !== light) {
+      sc._th = light; sc.classList.toggle('light', light); sc.classList.toggle('blur', light && this._config.blur === true);
+      sc.style.setProperty('--bgimg', `url("${this._config.background || '/local/tragaki/sunset.jpg?v=1'}")`);
+    }
+    sc.style.setProperty('--a', this._config.accent); sc.style.setProperty('--a2', light ? (this._config.accent_text_light || '#9A4426') : this._config.accent_text);
     morph(sc, this._header(room) + body + (this._ui.lpop && DEV[this._ui.lpop] ? this._lightPop(this._ui.lpop) : ''));
     this._fit();
     if (v === 'cameras') this._camRefresh(true);
@@ -137,12 +142,12 @@ class TragakiV3Card extends HTMLElement {
     const cur = room || this._ui.view === 'rooms' ? 'rooms' : this._ui.view;
     const al = this._st(E.alarm);
     const tabs = TABS.map(([k, n]) => {
-      if (k === 'home' || k === 'power') return `<button class="tab ${cur === k ? 'on' : ''}" style="width:56px;padding:0;display:grid;place-items:center" data-tap="nav|${k}" aria-label="${k === 'home' ? 'Home' : 'Power'}" ${cur === k ? 'aria-current="page"' : ''}>${svg(k === 'home' ? 'house' : 'bolt', 26, '#fff')}</button>`;
+      if (k === 'home' || k === 'power') return `<button class="tab ${cur === k ? 'on' : ''}" style="width:56px;padding:0;display:grid;place-items:center" data-tap="nav|${k}" aria-label="${k === 'home' ? 'Home' : 'Power'}" ${cur === k ? 'aria-current="page"' : ''}>${svg(k === 'home' ? 'house' : 'bolt', 26, 'var(--tx)')}</button>`;
       const warn = k === 'alarm' && ['armed_away', 'armed_home', 'triggered', 'pending', 'arming'].includes(al);
       return `<button class="tab ${cur === k ? 'on' : ''}" data-tap="nav|${k}" ${cur === k ? 'aria-current="page"' : ''}>${warn ? '<span class="dot red" style="margin-right:8px;width:10px;height:10px"></span>' : ''}${n}</button>`;
     }).join('');
     return `<header class="hdr"><div class="clock">${hhmm(now)}</div><div class="sub"><span>${esc(date)}</span><span>${esc(wx)}</span></div>
-      <nav class="tabs" aria-label="Sections">${tabs}</nav><div class="inside">Inside<br><b style="font-weight:500;color:#fff;font-size:22px">${this._num(E.temp)}°</b></div></header>`;
+      <nav class="tabs" aria-label="Sections">${tabs}</nav><div class="inside">Inside<br><b style="font-weight:500;color:var(--tx);font-size:22px">${this._num(E.temp)}°</b></div></header>`;
   }
 
   // ================= HOME =================
@@ -159,42 +164,42 @@ class TragakiV3Card extends HTMLElement {
     const light = (k) => {
       const on = this._on(k); const name = HOME_NAME[k] || DEV[k][1];
       return `<button class="dt ${on ? 'on' : ''}" data-tap="light|${k}" data-hold="${k}" role="switch" aria-checked="${on}" aria-label="${esc(name)}, ${this._lightState(k)}. Hold for more">
-        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg(DEV[k][4], 30, on ? 'var(--a2)' : '#E8E6E3')}<span class="swt ${on ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
+        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg(DEV[k][4], 30, on ? 'var(--a2)' : 'var(--ic)')}<span class="swt ${on ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
         <span class="dn">${esc(name)}</span><span class="ds">${this._lightState(k)}</span></button>`;
     };
     const cover = (k, name) => {
       const id = DEV[k][0][0]; const p = this._pos(id);
       return `<div class="dt ${p > 0 ? 'on' : ''}" style="grid-column:span 2;justify-content:space-between;gap:10px">
-        <span style="display:flex;width:100%;align-items:center;gap:12px">${svg(DEV[k][4], 30, p > 0 ? 'var(--a2)' : '#E8E6E3')}<span style="flex:1;min-width:0;font-size:22px;color:#fff">${name}</span><span class="pill ${p > 0 ? 'on' : ''}">${this._coverText(id)}</span></span>
+        <span style="display:flex;width:100%;align-items:center;gap:12px">${svg(DEV[k][4], 30, p > 0 ? 'var(--a2)' : 'var(--ic)')}<span style="flex:1;min-width:0;font-size:22px;color:var(--tx)">${name}</span><span class="pill ${p > 0 ? 'on' : ''}">${this._coverText(id)}</span></span>
         <div class="ud3" style="width:100%"><button data-tap="cover|${k}|close_cover" aria-label="Close ${name}">Close</button><button data-tap="cover|${k}|stop_cover" aria-label="Stop ${name}"><span style="width:14px;height:14px;border-radius:3px;background:currentColor"></span></button><button data-tap="cover|${k}|open_cover" aria-label="Open ${name}">Open</button></div></div>`;
     };
     const gLast = this._at(E.garage, 'last_triggered'); const gRun = this._isOn(E.garage);
     const plug = this._isOn(E.printPlug); const printing = this._printing();
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:12px">
       <section class="card" style="grid-column:1/4;display:flex;flex-direction:column;justify-content:space-between;padding:18px 22px" aria-label="Right now">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:28px;color:#fff;line-height:1.15">${greet}, <span style="color:var(--a2)">Chris</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:28px;color:var(--tx);line-height:1.15">${greet}, <span style="color:var(--a2)">Chris</span></div>
           <div style="font-size:19px;margin-top:4px" class="muted">${n ? n + (n === 1 ? ' light on' : ' lights on') : 'All lights off'} · ${isNaN(W) ? '–' : Math.round(W) + ' W'} now</div></div>
           ${open.length ? `<span class="pill red" style="font-size:17px">${esc(open[0][1])}${open[0][2] === 'window' ? ' window' : ''} open${open.length > 1 ? ' +' + (open.length - 1) : ''}</span>` : '<span class="pill" style="font-size:17px"><span class="dot ok" style="width:9px;height:9px;margin-right:6px"></span>All closed</span>'}</div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
           <button class="btn ${n ? 'sel' : ''}" style="height:58px" data-tap="${n ? 'alloff' : 'allon'}">${svg(n ? 'power' : 'bulb', 26)}${n ? 'All off' : 'All on'}</button>
           <button class="btn" style="height:58px" data-tap="bedtime">${svg('moon', 26)}Bedtime</button>
           <button class="btn ${this._movie() ? 'sel' : ''}" style="height:58px" data-tap="movie" aria-pressed="${this._movie()}">${svg('movie', 26)}${this._movie() ? 'Movie on' : 'Movie'}</button></div></section>
-      <button class="dt ${trig ? 'on' : armed ? 'on' : ''}" data-tap="nav|alarm" aria-label="Alarm ${ALARM[al] || al}. Open alarm" style="${trig ? 'border-color:#E5484D;background:linear-gradient(160deg,#5a1a1a,#2a1414)' : ''}">
-        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg(armed ? 'lock' : 'shieldok', 34, trig ? '#FF8A8A' : armed ? 'var(--a2)' : '#4ED19A')}<span class="dot ${trig ? 'red' : armed ? 'on' : 'ok'}"></span></span>
+      <button class="dt ${trig ? 'on' : armed ? 'on' : ''}" data-tap="nav|alarm" aria-label="Alarm ${ALARM[al] || al}. Open alarm" style="${trig ? 'border-color:#E5484D;background:var(--badbg)' : ''}">
+        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg(armed ? 'lock' : 'shieldok', 34, trig ? 'var(--badtx)' : armed ? 'var(--a2)' : 'var(--ok)')}<span class="dot ${trig ? 'red' : armed ? 'on' : 'ok'}"></span></span>
         <span class="dn" style="font-size:24px">Alarm</span><span class="ds">${esc(ALARM[al] || al || '–')}</span></button>
       <button class="dt ${sys ? 'on' : ''}" data-tap="nav|climate" aria-label="Heating. Open climate">
-        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('flame', 34, burner ? '#FF9A5A' : sys ? 'var(--a2)' : '#E8E6E3')}<span style="font-size:30px;font-weight:300;color:#fff">${this._num(E.temp)}°</span></span>
+        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('flame', 34, burner ? 'var(--hot)' : sys ? 'var(--a2)' : 'var(--ic)')}<span style="font-size:30px;font-weight:300;color:var(--tx)">${this._num(E.temp)}°</span></span>
         <span class="dn" style="font-size:24px">Heating</span><span class="ds">${!sys ? 'Off' : burner && !hw ? 'Burner on' : 'To ' + (target ?? '–') + '°'}</span></button>
       <button class="dt ${hw ? 'on' : ''}" data-tap="tgl|${E.hotWater}" role="switch" aria-checked="${hw}" aria-label="Hot water ${hw ? 'on' : 'off'}">
-        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('drop', 34, hw ? 'var(--a2)' : '#E8E6E3')}<span class="swt ${hw ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
+        <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('drop', 34, hw ? 'var(--a2)' : 'var(--ic)')}<span class="swt ${hw ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
         <span class="dn" style="font-size:24px">Hot water</span><span class="ds">${hw ? 'Heating water' : 'Off'}</span></button>
       ${['kitchen', 'cabinet', 'living', 'desk', 'pc', 'tv', 'bedroom', 'closet', 'bath', 'hall', 'entrance', 'outdoor'].map(light).join('')}
       ${cover('curtain', 'Curtain')}${cover('shutters', 'Bedroom shutters')}
       <div class="dt ${gRun ? 'on' : ''}" style="justify-content:space-between">
-        <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('garage', 30, gRun ? 'var(--a2)' : '#E8E6E3')}<span style="min-width:0"><span style="display:block;font-size:21px;color:#fff">Garage</span><span style="display:block;font-size:16px" class="dim">Last ${this._ago(gLast)}</span></span></span>
+        <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('garage', 30, gRun ? 'var(--a2)' : 'var(--ic)')}<span style="min-width:0"><span style="display:block;font-size:21px;color:var(--tx)">Garage</span><span style="display:block;font-size:16px" class="dim">Last ${this._ago(gLast)}</span></span></span>
         <button class="btn ${gRun ? 'sel' : ''}" style="height:56px;width:100%;font-size:20px" data-tap="garage">Press</button></div>
       <div class="dt ${printing ? 'on' : ''}" style="justify-content:space-between">
-        <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('printer', 30, printing ? 'var(--a2)' : '#E8E6E3')}<span style="min-width:0"><span style="display:block;font-size:21px;color:#fff">Printer</span><span style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="dim">${esc(this._printText())}</span></span></span>
+        <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('printer', 30, printing ? 'var(--a2)' : 'var(--ic)')}<span style="min-width:0"><span style="display:block;font-size:21px;color:var(--tx)">Printer</span><span style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="dim">${esc(this._printText())}</span></span></span>
         ${printing ? `<div class="bar" style="width:100%"><i style="width:${this._num(E.printProgress, 0)}%"></i></div>` : ''}
         <button class="btn ${plug ? 'sel' : ''}" style="height:56px;width:100%;font-size:18px" data-holdact="tgl|${E.printPlug}" aria-label="Printer power ${plug ? 'on' : 'off'}. Hold to switch">${svg('power', 22)}${plug ? 'On' : 'Off'} · hold</button></div>
     </main>`;
@@ -224,9 +229,9 @@ class TragakiV3Card extends HTMLElement {
       const facts = this._roomFacts(r).slice(0, 2);
       const ids = lk.flatMap((k) => DEV[k][0]);
       return `<div class="mz ${lit ? 'on' : ''}" data-tap="room|${r}" role="button" tabindex="0" aria-label="${esc(name)}, ${n} lights on. Open">
-        <span class="big">${svg(icon, 44, lit ? 'var(--a2)' : '#E8E6E3')}</span>
-        ${lk.length ? `<button class="bb" data-tap="grp|${r}|${n ? 'off' : 'on'}" aria-label="${esc(name)}: switch lights ${n ? 'off' : 'on'}">${svg('bulb', 28, n ? '#fff' : '#E8E6E3')}</button>` : ''}
-        <div style="margin-top:auto;font-size:34px;font-weight:300;color:#fff;line-height:1.1">${esc(name)}</div>
+        <span class="big">${svg(icon, 44, lit ? 'var(--a2)' : 'var(--ic)')}</span>
+        ${lk.length ? `<button class="bb" data-tap="grp|${r}|${n ? 'off' : 'on'}" aria-label="${esc(name)}: switch lights ${n ? 'off' : 'on'}">${svg('bulb', 28, n ? 'var(--tx)' : 'var(--ic)')}</button>` : ''}
+        <div style="margin-top:auto;font-size:34px;font-weight:300;color:var(--tx);line-height:1.1">${esc(name)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${lk.length ? `<span class="pchip"><span class="dot ${n ? 'on' : ''}" style="width:9px;height:9px"></span>${n}/${lk.length} lights</span>` : ''}${facts.map(([a, b]) => `<span class="pchip">${esc(a)} · ${esc(b)}</span>`).join('')}</div></div>`;
     }).join('');
     return `<main style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px">${tiles}</main>`;
@@ -237,13 +242,13 @@ class TragakiV3Card extends HTMLElement {
     const lk = this._roomLights(r); const n = lk.filter((k) => this._on(k)).length;
     const icon = (ROOMS.find((x) => x[0] === r) || [])[2];
     const facts = this._roomFacts(r);
-    const grp = lk.length ? `<div class="row" style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)"><span style="font-size:21px;color:#fff">All lights here</span>
+    const grp = lk.length ? `<div class="row" style="margin-top:auto;padding-top:16px;border-top:1px solid var(--line)"><span style="font-size:21px;color:var(--tx)">All lights here</span>
       <button class="swt ${n ? 'on' : ''}" data-tap="grp|${r}|${n ? 'off' : 'on'}" role="switch" aria-checked="${n > 0}" aria-label="All ${esc(NAMES[r])} lights"><span></span></button></div>` : '';
     const sorted = [...keys].sort((x, y) => (DEV[y][2] === 'shutter') - (DEV[x][2] === 'shutter'));
     return `<main class="main"><section class="card ${n ? 'on' : ''}" style="width:400px;flex:none;display:flex;flex-direction:column;gap:14px;padding:24px" aria-label="${esc(NAMES[r])}">
-        <span style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:${n ? 'rgba(175,99,75,.35)' : 'rgba(255,255,255,.07)'}">${svg(icon, 50, n ? 'var(--a2)' : '#E8E6E3')}</span>
-        <div><div style="font-size:40px;font-weight:300;color:#fff;line-height:1.1">${esc(NAMES[r])}</div>
-          <div style="font-size:20px;margin-top:4px;color:${n ? 'var(--a2)' : '#B8BDC4'}">${lk.length ? (n ? n + ' of ' + lk.length + ' lights on' : 'All lights off') : ''}</div></div>
+        <span style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:${n ? 'rgba(175,99,75,.35)' : 'var(--soft)'}">${svg(icon, 50, n ? 'var(--a2)' : 'var(--ic)')}</span>
+        <div><div style="font-size:40px;font-weight:300;color:var(--tx);line-height:1.1">${esc(NAMES[r])}</div>
+          <div style="font-size:20px;margin-top:4px;color:${n ? 'var(--a2)' : 'var(--mu)'}">${lk.length ? (n ? n + ' of ' + lk.length + ' lights on' : 'All lights off') : ''}</div></div>
         <div style="display:flex;flex-direction:column;gap:12px">${facts.map(([a, b]) => `<div class="row"><span class="muted">${esc(a)}</span><span class="white">${esc(b)}</span></div>`).join('')}</div>${grp}</section>
       <section aria-label="Devices" style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:196px;gap:12px;align-content:start;grid-auto-flow:row dense">
         ${sorted.map((k) => this._tile(k)).join('')}</section></main>`;
@@ -260,7 +265,7 @@ class TragakiV3Card extends HTMLElement {
       const dv = k === 'tv' ? `<button class="sbtn ${this._isOn(E.dreamview) ? 'sel' : ''}" style="position:absolute;right:16px;top:84px;height:44px;font-size:16px" data-tap="tgl|${E.dreamview}" aria-pressed="${this._isOn(E.dreamview)}">DreamView</button>` : '';
       return `<div class="tile ${on ? 'on' : ''}" style="${extraStyle}">
         <button class="tap" style="${dim ? 'padding-bottom:58px' : ''}" data-tap="light|${k}" data-hold="${k}" role="switch" aria-checked="${on}" aria-label="${name}, ${this._lightState(k)}. Hold for more">
-          <span style="display:flex;width:100%;justify-content:space-between;align-items:center"><span class="ci">${svg(DEV[k][4], 30, on ? 'var(--a2)' : '#E8E6E3')}</span><span class="swt ${on ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
+          <span style="display:flex;width:100%;justify-content:space-between;align-items:center"><span class="ci">${svg(DEV[k][4], 30, on ? 'var(--a2)' : 'var(--ic)')}</span><span class="swt ${on ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
           <span class="tname">${name}</span><span class="tstate">${this._lightState(k)}</span></button>${dv}
         ${dim ? `<div class="tk" data-slideh="${k}" role="slider" aria-label="${name} brightness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" style="position:absolute;left:20px;right:20px;bottom:12px"><div class="row">${ticks}</div>${on ? `<span class="kn" style="left:${pct}%"></span>` : ''}</div>` : ''}</div>`;
     }
@@ -269,13 +274,13 @@ class TragakiV3Card extends HTMLElement {
       const N = 19;
       const ticks = Array.from({ length: N }, (_, i) => { const v = Math.round((1 - i / (N - 1)) * 100); return `<i class="${i % 3 === 0 ? 'big' : ''} ${v <= 100 - p ? 'lit' : ''}"></i>`; }).join('');
       return `<div class="tile ${p > 0 ? 'on' : ''}" style="${extraStyle || 'grid-column:span 2;grid-row:span 2'}"><div style="position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;align-items:center;gap:12px"><span class="ci">${svg(DEV[k][4], 28, p > 0 ? 'var(--a2)' : '#E8E6E3')}</span>
-          <div style="flex:1;min-width:0;font-size:23px;color:#fff">${name}</div><span class="pill ${p > 0 ? 'on' : ''}" style="font-size:17px">${st}</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="ci">${svg(DEV[k][4], 28, p > 0 ? 'var(--a2)' : 'var(--ic)')}</span>
+          <div style="flex:1;min-width:0;font-size:23px;color:var(--tx)">${name}</div><span class="pill ${p > 0 ? 'on' : ''}" style="font-size:17px">${st}</span></div>
         <div style="flex:1;min-height:0;display:flex;gap:22px;align-items:stretch">
           <div style="display:flex;flex-direction:column;align-items:center;font-size:15px;gap:4px" class="dim"><span>Open</span>
             <div class="vtk" data-cv="${k}" role="slider" aria-label="${name} position" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><div class="col">${ticks}</div><span class="kn" style="top:${100 - p}%"></span></div><span>Closed</span></div>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px">
-            <div><div class="lbl2">Position</div><div><span style="font-size:56px;font-weight:500;line-height:1;color:#fff">${p}</span><span style="font-size:22px;margin-left:4px" class="muted">%</span></div></div>
+            <div><div class="lbl2">Position</div><div><span style="font-size:56px;font-weight:500;line-height:1;color:var(--tx)">${p}</span><span style="font-size:22px;margin-left:4px" class="muted">%</span></div></div>
             <div class="pm2"><button data-tap="cpos|${k}|-10" aria-label="Close ${name} a little">−</button><button data-tap="cpos|${k}|10" aria-label="Open ${name} a little">+</button></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="fav" data-tap="cset|${k}|50">Half</button><button class="fav" data-tap="cset|${k}|100">Open</button></div></div></div>
         <div class="ud3"><button data-tap="cover|${k}|close_cover" aria-label="Close ${name}">${chev(false)}</button><button data-tap="cover|${k}|stop_cover" aria-label="Stop ${name}"><span style="width:14px;height:14px;border-radius:3px;background:currentColor"></span></button><button data-tap="cover|${k}|open_cover" aria-label="Open ${name}">${chev(true)}</button></div>
@@ -284,15 +289,15 @@ class TragakiV3Card extends HTMLElement {
     if (kind === 'printer') {
       const plug = this._isOn(E.printPlug); const printing = this._printing();
       return `<div class="tile ${printing ? 'on' : ''}" style="${extraStyle || 'grid-column:span 2'}"><div style="position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;align-items:center;gap:12px"><span class="ci">${svg('printer', 28, printing ? 'var(--a2)' : '#E8E6E3')}</span><div style="flex:1;font-size:23px;color:#fff">${name}</div><span class="pill ${printing ? 'on' : ''}" style="font-size:17px">${esc(this._st(E.printStatus) || '–')}</span></div>
-        <div style="font-size:22px;color:#fff;margin-top:auto">${esc(this._printText())}</div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="ci">${svg('printer', 28, printing ? 'var(--a2)' : 'var(--ic)')}</span><div style="flex:1;font-size:23px;color:var(--tx)">${name}</div><span class="pill ${printing ? 'on' : ''}" style="font-size:17px">${esc(this._st(E.printStatus) || '–')}</span></div>
+        <div style="font-size:22px;color:var(--tx);margin-top:auto">${esc(this._printText())}</div>
         ${printing ? `<div class="bar"><i style="width:${this._num(E.printProgress, 0)}%"></i></div>` : ''}
         <button class="btn ${plug ? 'sel' : ''}" style="height:56px" data-holdact="tgl|${E.printPlug}" aria-label="Printer power ${plug ? 'on' : 'off'}. Hold to switch">${svg('power', 22)}Power ${plug ? 'on' : 'off'} · hold to switch</button></div></div>`;
     }
     if (kind === 'garage') {
       const run = this._isOn(E.garage);
       return `<div class="tile ${run ? 'on' : ''}" style="${extraStyle}"><div style="position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;gap:8px">
-        <span class="ci">${svg('garage', 28, run ? 'var(--a2)' : '#E8E6E3')}</span><span class="tname">${name}</span><span class="tstate">Last ${this._ago(this._at(E.garage, 'last_triggered'))}</span>
+        <span class="ci">${svg('garage', 28, run ? 'var(--a2)' : 'var(--ic)')}</span><span class="tname">${name}</span><span class="tstate">Last ${this._ago(this._at(E.garage, 'last_triggered'))}</span>
         <button class="btn ${run ? 'sel' : ''}" style="height:54px" data-tap="garage">Press</button></div></div>`;
     }
     return '';
@@ -314,17 +319,17 @@ class TragakiV3Card extends HTMLElement {
     const isSel = (x) => on && (x[0] === 'ct' ? mode === 'color_temp' && kel && Math.abs(kel - x[1]) < 250 : hs && mode !== 'color_temp' && Math.abs(hs[0] - x[1]) < 8 && hs[1] > 50);
     return `<div class="lpw" data-tap="lpclose"><section class="lpc" role="dialog" aria-label="${name} settings" data-tap="noop">
       <div style="display:flex;align-items:center;gap:14px">
-        <span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:${on ? 'rgba(175,99,75,.35)' : 'rgba(255,255,255,.08)'}">${svg(DEV[k][4], 32, on ? 'var(--a2)' : '#E8E6E3')}</span>
+        <span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:${on ? 'rgba(175,99,75,.35)' : 'var(--soft)'}">${svg(DEV[k][4], 32, on ? 'var(--a2)' : 'var(--ic)')}</span>
         <div style="flex:1;min-width:0"><div style="font-size:26px">${name}</div><div style="font-size:18px" class="muted">${on ? 'On' : 'Off'}</div></div>
         <button class="swt ${on ? 'on' : ''}" data-tap="light|${k}" role="switch" aria-checked="${on}" aria-label="${name}"><span></span></button>
-        <button data-tap="lpclose" aria-label="Close" style="width:52px;height:52px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:22px;padding:0">✕</button></div>
+        <button data-tap="lpclose" aria-label="Close" style="width:52px;height:52px;border-radius:50%;border:none;background:var(--soft2);color:var(--tx);font-size:22px;padding:0">✕</button></div>
       ${dim ? `<div class="lbl">Brightness</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:-8px"><div><span style="font-size:60px;font-weight:500;line-height:1">${pct}</span><span style="font-size:22px;margin-left:4px" class="muted">%</span></div>
         <div class="pm"><button data-tap="bstep|${k}|-10" aria-label="Dimmer">−</button><button data-tap="bstep|${k}|10" aria-label="Brighter">+</button></div></div>
       <div class="tk" data-slideh="${k}" role="slider" aria-label="${name} brightness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="row">${ticks(21, on ? pct : null)}</div>${on ? `<span class="kn" style="left:${pct}%"></span>` : ''}</div>
       <div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>` : ''}
       ${hasCt ? `<div class="lbl">Colour temperature</div>
-      <div class="tk ctk" data-ct="${k}|${kmin}|${kmax}" role="slider" aria-label="${name} colour temperature" style="background:linear-gradient(90deg,rgba(255,180,90,.3),rgba(255,255,255,.08),rgba(150,190,255,.3));border-radius:999px">
+      <div class="tk ctk" data-ct="${k}|${kmin}|${kmax}" role="slider" aria-label="${name} colour temperature" style="background:linear-gradient(90deg,rgba(255,180,90,.3),var(--soft),rgba(150,190,255,.3));border-radius:999px">
         <div class="row" style="padding:0 10px">${ticks(11, null)}</div>${ctPos != null ? `<span class="kn" style="left:${ctPos}%;background:#FFE2B8"></span>` : ''}</div>
       <div class="scale"><span>Warm</span><span>${kel && mode === 'color_temp' ? kel + ' K' : ''}</span><span>Cool</span></div>` : ''}
       ${hasCol ? `<div class="lbl">Colour</div><div class="hue" data-hue="${k}" role="slider" aria-label="${name} colour">${huePos != null ? `<span class="kn" style="left:${huePos}%;background:hsl(${Math.round(hs[0])},100%,50%)"></span>` : ''}</div>` : ''}
