@@ -4,7 +4,7 @@
  * Install: /homeassistant/www/tragaki/tragaki-tablet-card.js
  * Resource: /local/tragaki/tragaki-tablet-card.js?v=1  (JavaScript module)
  */
-const TT_VERSION = '3.10.3';
+const TT_VERSION = '3.11.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left',
@@ -19,6 +19,8 @@ const E = {
   cabinet: 'light.home_kitchen_light',
   desk: 'light.home_desk_light',
   pc: 'light.pc_back_light',
+  bath: 'switch.bathroom_light',
+  hall: 'switch.hallway_light',
   tv: 'light.home_tv_light',
   heatingSys: 'input_boolean.heating_system',
   climate: 'climate.heating',
@@ -122,7 +124,7 @@ const TABS = [
 
 // events shown in "Recently at home"
 const LOG = {
-  [E.kitchen]: ['Kitchen light'], [E.closet]: ['Closet light'], [E.living]: ['Living room light'], [E.bedroom]: ['Bedroom light'],
+  [E.kitchen]: ['Kitchen light'], [E.closet]: ['Closet light'], [E.bath]: ['Bathroom light'], [E.hall]: ['Hallway light'], [E.living]: ['Living room light'], [E.bedroom]: ['Bedroom light'],
   [E.cabinet]: ['Cabinet light'], [E.desk]: ['Desk light'], [E.pc]: ['PC light'], [E.tv]: ['TV backlight'],
   [E.hotWater]: ['Hot water'], [E.heatingSys]: ['Heating'], [E.alarm]: ['Alarm'],
   [E.mainDoor]: ['Main door'], [E.backDoor]: ['Back door'], [E.middleDoor]: ['Middle door'],
@@ -489,7 +491,7 @@ class TragakiTabletCard extends HTMLElement {
   _phead(page) {
     const now = new Date(); this._minute = hhmm(now);
     const tab = TABS.find((t) => t[0] === page) || [page, 'mdi:home', page];
-    const lightsOn = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.outdoor, E.closet].filter((id) => this._on(id)).length;
+    const lightsOn = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.outdoor, E.closet, E.bath, E.hall].filter((id) => this._on(id)).length;
     const al = this._st(E.alarm) || 'unavailable';
     const num = (id, d) => this._num(id, d);
     const probs = this._problems();
@@ -646,6 +648,8 @@ class TragakiTabletCard extends HTMLElement {
       [E.tv, 'TV light', 'mdi:television-ambient-light'],
       [E.entrance, 'Entrance', 'mdi:outdoor-lamp'],
       [E.closet, 'Closet', 'mdi:wardrobe'],
+      [E.bath, 'Bathroom', 'mdi:shower-head'],
+      [E.hall, 'Hallway', 'mdi:ceiling-light-multiple'],
     ];
     let n = 0;
     const minis = list.map(([id, name, icon, tap]) => {
@@ -662,7 +666,7 @@ class TragakiTabletCard extends HTMLElement {
       <div class="lhead"><h3><ha-icon icon="mdi:lightbulb-group"></ha-icon>Lights <span>${n ? `${n} on` : 'all off'}</span></h3>
         <div class="lbtn" data-tap="service|script.turn_on|script.all_lights_on"><ha-icon icon="mdi:lightbulb-on"></ha-icon>All on</div>
         <div class="lbtn" data-tap="service|script.turn_on|script.all_lights_off"><ha-icon icon="mdi:lightbulb-off"></ha-icon>All off</div></div>
-      <div class="lgrid">${minis}</div></div>`;
+      <div class="lgrid l5">${minis}</div></div>`;
   }
 
   _home() {
@@ -757,13 +761,14 @@ class TragakiTabletCard extends HTMLElement {
   }
   _lights() {
     const act = (icon, label, cmd) => `<div class="qact" data-tap="${cmd}"><ha-icon icon="${icon}"></ha-icon><span>${label}</span></div>`;
-    return `<div class="grid">
+    return `<div class="grid g6">
       ${this._group('Kitchen', 2, '1/3', 1, this._swTile(E.kitchen, 'Kitchen', 'mdi:ceiling-light') + this._dimTile(E.cabinet, 'Cabinet', 'mdi:led-strip'))}
       ${this._group('Bedroom', 2, '3/5', 1, this._dimTile(E.bedroom, 'Bedroom', 'mdi:ceiling-fan-light', 'service|script.turn_on|script.bedroom_light_toggle') + this._swTile(E.closet, 'Closet', 'mdi:wardrobe'))}
+      ${this._group('Bathroom & hall', 2, '5/7', 1, this._swTile(E.bath, 'Bathroom', 'mdi:shower-head') + this._swTile(E.hall, 'Hallway', 'mdi:ceiling-light-multiple'))}
       ${this._group('Living room', 4, '1/5', 2, this._swTile(E.living, 'Living room', 'mdi:lightbulb') + this._dimTile(E.desk, 'Desk', 'mdi:desk-lamp') + this._dimTile(E.pc, 'PC', 'mdi:monitor-shimmer') + this._dimTile(E.tv, 'TV light', 'mdi:television-ambient-light', '', E.dreamview))}
-      ${this._group('Outside', 1, '5/6', '1/3', this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp') + this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
-      <div class="grp wide" style="grid-row:3;grid-column:1/6"><div class="gt">Quick actions</div><div class="acts">
-        ${(() => { const n = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.outdoor, E.closet].filter((id) => this._on(id)).length;
+      ${this._group('Outside', 2, '5/7', 2, this._swTile(E.entrance, 'Entrance', 'mdi:outdoor-lamp') + this._dimTile(E.outdoor, 'Pergola', 'mdi:string-lights'))}
+      <div class="grp wide" style="grid-row:3;grid-column:1/7"><div class="gt">Quick actions</div><div class="acts">
+        ${(() => { const n = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.outdoor, E.closet, E.bath, E.hall].filter((id) => this._on(id)).length;
           return `<div class="qact alltog ${n ? 'on' : ''}" data-tap="service|script.turn_on|script.all_lights_${n ? 'off' : 'on'}">
             <ha-icon icon="mdi:${n ? 'lightbulb-group' : 'lightbulb-group-off'}"></ha-icon><span>${n ? 'All lights off' : 'All lights on'}</span>
             <i>${n ? `${n} on now` : 'everything is off'}</i></div>`; })()}
@@ -997,7 +1002,7 @@ class TragakiTabletCard extends HTMLElement {
     const storm = ['lightning', 'lightning-rainy'].includes(w);
     const fog = w === 'fog';
     const nClouds = rain || ['cloudy', 'fog'].includes(w) ? 4 : isNaN(cc) ? (w === 'partlycloudy' ? 2 : 0) : Math.min(4, Math.round(cc / 25));
-    const lit = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance].some((id) => this._on(id));
+    const lit = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.bath, E.hall].some((id) => this._on(id));
     const smoke = this._on(E.burner);
     const windy = wind >= 30;
     const key = [w, day, nClouds, windy, lit, smoke].join('|');
@@ -1217,7 +1222,7 @@ class TragakiTabletCard extends HTMLElement {
   _mood() {
     const probs = this._problems();
     const h = new Date().getHours();
-    const lights = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.outdoor, E.closet].filter((id) => this._on(id));
+    const lights = [E.kitchen, E.living, E.bedroom, E.cabinet, E.desk, E.pc, E.tv, E.entrance, E.outdoor, E.closet, E.bath, E.hall].filter((id) => this._on(id));
     const temp = parseFloat(this._st(E.temp));
     const watts = parseFloat(this._st(E.totalPower));
     const burner = this._on(E.burner);
@@ -1706,6 +1711,9 @@ main{flex:1;min-width:0;padding:14px 20px;display:flex;flex-direction:column;gap
 .pill.bad{font-size:22px;padding:14px 16px;background:#4a1515;border:1px solid #ff5a5a;color:#ffd0d0;animation:blink 1.4s infinite}
 @keyframes blink{50%{background:#7a1f1f}}
 .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:14px}
+.tt:not(.m) .grid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tt:not(.m) .g6 .tile.dimm.on .ico{width:52px;height:52px}.tt:not(.m) .g6 .tile.dimm.on .ico ha-icon{--mdc-icon-size:32px}.tt:not(.m) .g6 .dimm .hd{gap:6px}.tt:not(.m) .g6 .tile.dimm.on{padding:12px}.tt:not(.m) .g6 .tile.dimm.on .nm{font-size:22px}
+.tt:not(.m) .body .lcard .lgrid.l5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tile,.card{border-radius:22px;background:linear-gradient(145deg,#272c35,#1a1e25);border:1px solid #ffffff14;box-shadow:-6px -6px 14px #ffffff0b,8px 10px 20px #000000b3,inset 0 1px 0 #ffffff14;min-height:0;overflow:hidden}
 .tile{padding:16px 18px;display:flex;flex-direction:column;cursor:pointer;transition:transform .12s,box-shadow .12s}
 .ico{width:76px;height:76px;flex:none;border-radius:50%;background:#1d2128;box-shadow:inset 4px 5px 10px #000000a6,inset -3px -3px 8px #ffffff0d;display:flex;align-items:center;justify-content:center;color:#d8dde1}

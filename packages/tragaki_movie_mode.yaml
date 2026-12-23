@@ -39,6 +39,8 @@ script:
                 - switch.bedroom_switch_up
                 - light.home_desk_light
                 - light.pc_back_light
+                - switch.bathroom_light
+                - switch.hallway_light
                 - light.home_kitchen_light
                 - switch.home_tv_light_dreamview
           - action: input_boolean.turn_on
@@ -61,6 +63,8 @@ script:
             - switch.tragaki_bedroom_fan_background_light
             - switch.bedroom_switch_up
             - light.pc_back_light
+            - switch.bathroom_light
+            - switch.hallway_light
         continue_on_error: true
       # desk amber 50 %, cabinet amber 30 %
       - action: light.turn_on

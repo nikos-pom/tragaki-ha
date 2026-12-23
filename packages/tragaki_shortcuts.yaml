@@ -22,6 +22,8 @@ script:
             - light.rack_led_strip
             - light.tragaki_outdoor_lights
             - switch.bedroom_switch_up
+            - switch.bathroom_light
+            - switch.hallway_light
         continue_on_error: true
       - action: cover.close_cover
         target:
@@ -39,7 +41,7 @@ script:
               {{ ['switch.switch_livingroom_up', 'switch.switch_kitchen_left', 'switch.switch_kitchen_right',
                   'light.tragaki_bedroom_fan', 'switch.tragaki_bedroom_fan_background_light',
                   'light.home_kitchen_light', 'light.home_tv_light', 'light.home_desk_light', 'light.pc_back_light',
-                  'light.tragaki_outdoor_lights', 'switch.bedroom_switch_up']
+                  'light.tragaki_outdoor_lights', 'switch.bedroom_switch_up', 'switch.bathroom_light', 'switch.hallway_light']
                  | select('is_state', 'on') | list | count > 0 }}
         then:
           - action: script.all_lights_off
@@ -65,6 +67,8 @@ script:
             - light.pc_back_light
             - light.rack_led_strip
             - light.tragaki_outdoor_lights
+            - switch.bathroom_light
+            - switch.hallway_light
         continue_on_error: true
 
   desk_night_light:
