@@ -193,7 +193,7 @@ class TragakiV3Card extends HTMLElement {
       <button class="dt ${hw ? 'on' : ''}" data-tap="tgl|${E.hotWater}" role="switch" aria-checked="${hw}" aria-label="Hot water ${hw ? 'on' : 'off'}">
         <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('drop', 34, hw ? 'var(--a2)' : 'var(--ic)')}<span class="swt ${hw ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
         <span class="dn" style="font-size:24px">Hot water</span><span class="ds">${hw ? 'Heating water' : 'Off'}</span></button>
-      ${['kitchen', 'cabinet', 'living', 'desk', 'pc', 'tv', 'bedroom', 'closet', 'bath', 'hall', 'entrance', 'outdoor'].map(light).join('')}
+      ${['kitchen', 'cabinet', 'living', 'bedroom', 'bath', 'hall', 'desk', 'pc', 'tv', 'closet', 'entrance', 'outdoor'].map(light).join('')}
       ${cover('curtain', 'Curtain')}${cover('shutters', 'Bedroom shutters')}
       <div class="dt ${gRun ? 'on' : ''}" style="justify-content:space-between">
         <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('garage', 30, gRun ? 'var(--a2)' : 'var(--ic)')}<span style="min-width:0"><span style="display:block;font-size:21px;color:var(--tx)">Garage</span><span style="display:block;font-size:16px" class="dim">Last ${this._ago(gLast)}</span></span></span>
