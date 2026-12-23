@@ -188,4 +188,7 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .light .dt.rg>.bigl{color:rgba(175,99,75,.42)}
 .light .dt.rg.on>.bigl{color:rgba(175,99,75,.6)}
 .light .dt.rg .lb{background:rgba(255,255,255,.42);border-color:rgba(20,22,26,.14)}.light .dt.rg .lb.on{background:rgba(255,255,255,.6);border:2px solid #AF634B}
+
+.tab.alm{color:#FF6B6B;font-weight:600}.tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
+.light .tab.alm{color:#C62828;font-weight:600}.light .tab.alm.on{background:#C62828;border-color:#C62828;color:#fff}
 `;

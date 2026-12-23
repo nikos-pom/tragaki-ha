@@ -146,7 +146,7 @@ class TragakiV3Card extends HTMLElement {
     const tabs = TABS.map(([k, n]) => {
       if (k === 'home' || k === 'power') return `<button class="tab ${cur === k ? 'on' : ''}" style="width:56px;padding:0;display:grid;place-items:center" data-tap="nav|${k}" aria-label="${k === 'home' ? 'Home' : 'Power'}" ${cur === k ? 'aria-current="page"' : ''}>${svg(k === 'home' ? 'house' : 'bolt', 26, 'var(--tx)')}</button>`;
       const warn = k === 'alarm' && ['armed_away', 'armed_home', 'triggered', 'pending', 'arming'].includes(al);
-      return `<button class="tab ${cur === k ? 'on' : ''}" data-tap="nav|${k}" ${cur === k ? 'aria-current="page"' : ''}>${warn ? '<span class="dot red" style="margin-right:8px;width:10px;height:10px"></span>' : ''}${n}</button>`;
+      return `<button class="tab ${cur === k ? 'on' : ''} ${k === 'alarm' ? 'alm' : ''}" data-tap="nav|${k}" ${cur === k ? 'aria-current="page"' : ''}>${warn ? '<span class="dot red" style="margin-right:8px;width:10px;height:10px"></span>' : ''}${n}</button>`;
     }).join('');
     return `<header class="hdr"><div class="clock">${hhmm(now)}</div><div class="sub"><span>${esc(date)}</span><span>${esc(wx)}</span></div>
       <nav class="tabs" aria-label="Sections">${tabs}</nav><div class="inside">Inside<br><b style="font-weight:500;color:var(--tx);font-size:22px">${this._num(E.temp)}°</b></div></header>`;
