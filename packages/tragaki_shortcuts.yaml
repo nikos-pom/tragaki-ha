@@ -61,7 +61,6 @@ script:
             - switch.switch_kitchen_right
             - light.tragaki_bedroom_fan
             - switch.tragaki_bedroom_fan_background_light
-            - light.home_kitchen_light
             - light.home_tv_light
             - light.home_desk_light
             - light.pc_back_light
@@ -69,6 +68,14 @@ script:
             - light.tragaki_outdoor_lights
             - switch.bathroom_light
             - switch.hallway_light
+        continue_on_error: true
+      # cabinet always comes on in proper white 100%, like the Aqara button
+      - action: light.turn_on
+        target:
+          entity_id: light.home_kitchen_light
+        data:
+          color_temp_kelvin: 5000
+          brightness_pct: 100
         continue_on_error: true
 
   desk_night_light:

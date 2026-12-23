@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.4.0';
+const V3 = '1.4.1';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -1050,8 +1050,12 @@ class TragakiV3Card extends HTMLElement {
 
   _lightTap(k) {
     if (k === 'bedroom') { this._call('script', 'turn_on', { entity_id: E.bedToggle }); return; }
+    if (k === 'cabinet' && !this._on(k)) { this._cabinetOn(); return; }
     this._call('homeassistant', this._on(k) ? 'turn_off' : 'turn_on', { entity_id: DEV[k][0] });
   }
+
+  // cabinet (Govee) always starts in proper white 5000K 100%, same as the Aqara button
+  _cabinetOn() { this._call('light', 'turn_on', { entity_id: DEV.cabinet[0][0], color_temp_kelvin: 5000, brightness_pct: 100 }); }
 
   _kp(k) {
     if (k === 'del') this._code = this._code.slice(0, -1);
@@ -1081,7 +1085,15 @@ class TragakiV3Card extends HTMLElement {
       if (a === 'power') this._loadPower();
       if (a === 'cameras') { this._camSeen = Date.now(); this._camPaused = false; }
     } else if (kind === 'room') this._setUi({ view: a, last: a, lpop: null });
-    else if (kind === 'grp') { const ids = this._roomLights(a).flatMap((k) => DEV[k][0]); this._call('homeassistant', b === 'off' ? 'turn_off' : 'turn_on', { entity_id: ids }); }
+    else if (kind === 'grp') {
+      const keys = this._roomLights(a);
+      if (b === 'off') this._call('homeassistant', 'turn_off', { entity_id: keys.flatMap((k) => DEV[k][0]) });
+      else {
+        const rest = keys.filter((k) => k !== 'cabinet').flatMap((k) => DEV[k][0]);
+        if (rest.length) this._call('homeassistant', 'turn_on', { entity_id: rest });
+        if (keys.includes('cabinet') && !this._on('cabinet')) this._cabinetOn();
+      }
+    }
     else if (kind === 'light') this._lightTap(a);
     else if (kind === 'tgl') this._toggle(a);
     else if (kind === 'lsel') this._setUi({ lsel: a });
