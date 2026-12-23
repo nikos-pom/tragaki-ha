@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.3.1';
+const V3 = '1.3.2';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -367,7 +367,9 @@ const HOME_NAME = { kitchen: 'Kitchen', living: 'Living room' };
 class TragakiV3Card extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({ accent: '#AF634B', accent_text: '#F0B49E' }, config || {});
-    this._ui = this._ui || { view: this._config.page && this._config.page !== 'screensaver' ? this._config.page : 'home', last: 'kitchen', cam: null, flt: 'all', lsel: 'kitchen', lpop: null };
+    let qp = null; try { qp = new URLSearchParams(location.search).get('page'); } catch (e) { /* ok */ }
+    if (qp && !(TABS.some((t) => t[0] === qp) || ROOMS.some((r) => r[0] === qp))) qp = null;
+    this._ui = this._ui || { view: this._config.page === 'screensaver' ? 'home' : (qp || this._config.page || 'home'), last: 'kitchen', cam: null, flt: 'all', lsel: 'kitchen', lpop: null };
     this._pend = this._pend || {};
     this._code = '';
     if (!this.shadowRoot) {
