@@ -4,7 +4,7 @@
  * Install: /homeassistant/www/tragaki/tragaki-tablet-card.js
  * Resource: /local/tragaki/tragaki-tablet-card.js?v=1  (JavaScript module)
  */
-const TT_VERSION = '3.11.0';
+const TT_VERSION = '3.12.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left',
@@ -172,6 +172,13 @@ class TragakiTabletCard extends HTMLElement {
       this._render();
       if (logChanged) this._loadLog();
     }
+  }
+
+  // Lite mode: the kitchen tablet (base /tablet…) skips the heavy animations.
+  // Force with `lite: true|false` in the card config.
+  _lite() {
+    if (typeof this._config.lite === 'boolean') return this._config.lite;
+    return String(this._config.base || '').startsWith('/tablet') && !this._m;
   }
 
   connectedCallback() {
@@ -1188,7 +1195,7 @@ class TragakiTabletCard extends HTMLElement {
       let root = this.shadowRoot.querySelector('.saver');
       if (!root || this._ambKind !== kind) {
         this._ambKind = kind;
-        this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="tt"><div class="saver">${this._ambHtml(kind)}<div class="scontent"></div></div></div>`;
+        this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="tt ${this._lite() ? 'lite' : ''}"><div class="saver">${this._ambHtml(kind)}<div class="scontent"></div></div></div>`;
         root = this.shadowRoot.querySelector('.saver');
       }
       root.classList.toggle('night', night);
@@ -1208,7 +1215,7 @@ class TragakiTabletCard extends HTMLElement {
       const head = page === 'home' ? STAGE_HTML : page === 'weather' ? '<div class="wxhero"><div class="wxcopy"></div><div class="wxscene"></div></div>' : '<div class="top phead"></div>';
       this._wxKey = null;
       this.shadowRoot.innerHTML = `<style>${CSS}${this._m ? MCSS : ''}</style>
-        <div class="tt ${this._m ? 'm' : ''}"><div class="rail">${this._rail()}</div>
+        <div class="tt ${this._m ? 'm' : ''} ${this._lite() ? 'lite' : ''}"><div class="rail">${this._rail()}</div>
         <main>${head}<div class="body pg-${page}"></div></main></div>`;
     }
     if (page === 'home') this._updateStage();
@@ -1712,6 +1719,9 @@ main{flex:1;min-width:0;padding:14px 20px;display:flex;flex-direction:column;gap
 @keyframes blink{50%{background:#7a1f1f}}
 .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:14px}
 .tt:not(.m) .grid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tt.lite *,.tt.lite *::before,.tt.lite *::after{animation:none!important;transition:none!important}
+.tt.lite .chip.bad{animation:blink 1.4s infinite!important}
+.tt.lite .drop,.tt.lite .bead,.tt.lite .star,.tt.lite .flash,.tt.lite .orbit .point,.tt.lite .orbit-halo{display:none!important}
 .tt:not(.m) .g6 .tile.dimm.on .ico{width:52px;height:52px}.tt:not(.m) .g6 .tile.dimm.on .ico ha-icon{--mdc-icon-size:32px}.tt:not(.m) .g6 .dimm .hd{gap:6px}.tt:not(.m) .g6 .tile.dimm.on{padding:12px}.tt:not(.m) .g6 .tile.dimm.on .nm{font-size:22px}
 .tt:not(.m) .body .lcard .lgrid.l5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tile,.card{border-radius:22px;background:linear-gradient(145deg,#272c35,#1a1e25);border:1px solid #ffffff14;box-shadow:-6px -6px 14px #ffffff0b,8px 10px 20px #000000b3,inset 0 1px 0 #ffffff14;min-height:0;overflow:hidden}
