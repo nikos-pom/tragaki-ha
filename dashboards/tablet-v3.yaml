@@ -1,0 +1,16 @@
+# Tragaki – Tablet v3 (Kalamaki look). One view, the card draws every page itself.
+title: Tablet v3
+views:
+  - title: Tablet
+    path: home
+    type: panel
+    cards:
+      - type: custom:tragaki-v3-card
+        page: home
+  - title: Screensaver
+    path: screensaver
+    type: panel
+    subview: true
+    cards:
+      - type: custom:tragaki-v3-card
+        page: screensaver
