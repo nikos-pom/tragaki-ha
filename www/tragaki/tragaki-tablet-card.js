@@ -4,7 +4,7 @@
  * Install: /homeassistant/www/tragaki/tragaki-tablet-card.js
  * Resource: /local/tragaki/tragaki-tablet-card.js?v=1  (JavaScript module)
  */
-const TT_VERSION = '3.12.0';
+const TT_VERSION = '3.13.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left',
@@ -135,6 +135,38 @@ const LOG = {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
 const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+// Patch the live DOM to match new HTML instead of replacing it, so icons, images
+// and touch targets are kept and only what really changed is repainted.
+function morph(target, html) {
+  if (!target) return;
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  morphKids(target, t.content);
+}
+function morphKids(p, np) {
+  const oc = Array.from(p.childNodes), nc = Array.from(np.childNodes);
+  for (let i = 0; i < nc.length; i++) {
+    const o = oc[i], n = nc[i];
+    if (!o) { p.appendChild(n); continue; }
+    if (o.nodeType !== n.nodeType || (o.nodeType === 1 && o.tagName !== n.tagName)) { p.replaceChild(n, o); continue; }
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; continue; }
+    morphAttrs(o, n);
+    if (o.id === 'log' || o.tagName === 'HA-ICON') continue;
+    morphKids(o, n);
+  }
+  for (let i = oc.length - 1; i >= nc.length; i--) p.removeChild(oc[i]);
+}
+function morphAttrs(o, n) {
+  for (const a of Array.from(o.attributes)) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
+  for (const a of Array.from(n.attributes)) {
+    const cur = o.getAttribute(a.name);
+    if (cur === a.value) continue;
+    // camera snapshots: keep the refreshed ?t= version of the same picture
+    if (a.name === 'src' && o.tagName === 'IMG' && cur && cur.split('?')[0] === a.value.split('?')[0]) continue;
+    o.setAttribute(a.name, a.value);
+  }
+}
 
 class TragakiTabletCard extends HTMLElement {
   setConfig(config) {
@@ -1219,8 +1251,8 @@ class TragakiTabletCard extends HTMLElement {
         <main>${head}<div class="body pg-${page}"></div></main></div>`;
     }
     if (page === 'home') this._updateStage();
-    else if (page !== 'weather') this.shadowRoot.querySelector('.top').innerHTML = this._phead(page);
-    this.shadowRoot.querySelector('.body').innerHTML = page === 'weather' ? this._weather() : body;
+    else if (page !== 'weather') morph(this.shadowRoot.querySelector('.top'), this._phead(page));
+    morph(this.shadowRoot.querySelector('.body'), page === 'weather' ? this._weather() : body);
     this._renderLog();
     this._fitHeight();
   }
