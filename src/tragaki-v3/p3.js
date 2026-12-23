@@ -193,7 +193,7 @@ class TragakiV3Card extends HTMLElement {
       <button class="dt ${hw ? 'on' : ''}" data-tap="tgl|${E.hotWater}" role="switch" aria-checked="${hw}" aria-label="Hot water ${hw ? 'on' : 'off'}">
         <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('drop', 34, hw ? 'var(--a2)' : 'var(--ic)')}<span class="swt ${hw ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
         <span class="dn" style="font-size:24px">Hot water</span><span class="ds">${hw ? 'Heating water' : 'Off'}</span></button>
-      ${['kitchen', 'cabinet', 'living', 'bedroom', 'bath', 'hall', 'desk', 'pc', 'tv', 'closet', 'entrance', 'outdoor'].map(light).join('')}
+      ${this._config.home_lights === 'tiles' ? ['kitchen', 'cabinet', 'living', 'bedroom', 'bath', 'hall', 'desk', 'pc', 'tv', 'closet', 'entrance', 'outdoor'].map(light).join('') : this._homeRooms()}
       ${cover('curtain', 'Curtain')}${cover('shutters', 'Bedroom shutters')}
       <div class="dt ${gRun ? 'on' : ''}" style="justify-content:space-between">
         <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('garage', 30, gRun ? 'var(--a2)' : 'var(--ic)')}<span style="min-width:0"><span style="display:block;font-size:21px;color:var(--tx)">Garage</span><span style="display:block;font-size:16px" class="dim">Last ${this._ago(gLast)}</span></span></span>
@@ -206,6 +206,26 @@ class TragakiV3Card extends HTMLElement {
   }
 
   // ================= ROOMS =================
+  // Home: one card per room with its lights inside
+  _homeRooms() {
+    const NM = { bedroom: 'Fan light' };
+    const G = [['kitchen', 'Kitchen', ['kitchen', 'cabinet'], 2], ['living', 'Living room', ['living', 'desk', 'pc', 'tv'], 4],
+      ['bed', 'Bedroom', ['bedroom', 'closet'], 2], ['bath', 'Bath & hall', ['bath', 'hall'], 2], ['outside', 'Outside', ['entrance', 'outdoor'], 2]];
+    return G.map(([r, title, keys, span]) => {
+      const n = keys.filter((k) => this._on(k)).length;
+      const chips = keys.map((k) => {
+        const on = this._on(k); const nm = NM[k] || DEV[k][1];
+        return `<button class="lb ${on ? 'on' : ''}" data-tap="light|${k}" data-hold="${k}" role="switch" aria-checked="${on}" aria-label="${esc(title)} ${esc(nm)}, ${this._lightState(k)}. Hold for more">
+          <span class="li">${svg(DEV[k][4], 28, on ? '#fff' : 'var(--ic)')}</span><span style="min-width:0"><span class="ln">${esc(nm)}</span><span class="ls">${this._lightState(k)}</span></span></button>`;
+      }).join('');
+      return `<section class="dt rg ${n ? 'on' : ''}" style="grid-column:span ${span}" aria-label="${esc(title)}">
+        <div style="display:flex;width:100%;align-items:center;gap:12px"><span style="font-size:23px;color:var(--tx);white-space:nowrap">${esc(title)}</span>
+          <span style="font-size:17px;white-space:nowrap;${n ? 'color:var(--a2);font-weight:500' : ''}" class="${n ? '' : 'muted'}">${n ? n + ' of ' + keys.length + ' on' : 'All off'}</span>
+          <button class="swt ${n ? 'on' : ''}" style="margin-left:auto" data-tap="grp|${r}|${n ? 'off' : 'on'}" role="switch" aria-checked="${n > 0}" aria-label="All ${esc(title)} lights"><span></span></button></div>
+        <div style="flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(${keys.length},minmax(0,1fr));gap:10px;margin-top:10px">${chips}</div></section>`;
+    }).join('');
+  }
+
   _roomBar(room) {
     return `<nav class="roombar" aria-label="Rooms"><button class="rb ${room ? '' : 'cur'}" style="flex:none;width:70px" data-tap="nav|rooms" aria-label="All rooms" ${room ? '' : 'aria-current="page"'}>${svg('grid', 26)}</button>
       ${ROOMS.map(([r, name]) => `<button class="rb ${r === room ? 'cur' : ''}" data-tap="room|${r}" ${r === room ? 'aria-current="page"' : ''}><span class="dot ${this._roomLit(r) ? 'on' : ''}"></span>${esc(name)}</button>`).join('')}</nav>`;

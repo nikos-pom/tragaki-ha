@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.1.0';
+const V3 = '1.2.0';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -341,6 +341,17 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .light .camt{border-color:rgba(255,255,255,.9);box-shadow:0 6px 22px rgba(70,30,15,.2)}
 .label{color:#fff}
 .light .dot{background:#8A9099}
+
+/* home room cards with lights inside */
+.dt.rg{padding:12px 14px}
+.lb{min-width:0;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:18px;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--tx)}
+.lb .li{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.lb.on{border-color:var(--a);background:rgba(175,99,75,.3)}.lb.on .li{background:var(--a)}
+.lb .ln{display:block;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .ls{display:block;font-size:16px;color:var(--mu);white-space:nowrap}.lb.on .ls{color:var(--a2);font-weight:500}
+.light .lb{background:rgba(255,255,255,.8);border:1px solid rgba(20,22,26,.1)}
+.light .lb.on{background:#fff;border:2px solid #AF634B}
+.light .lb .li{background:rgba(20,22,26,.06)}.light .lb.on .li{background:#AF634B}
 `;
 
 DEV.garage = [[E.garage], 'Garage door', 'garage', 'outside', 'garage'];
@@ -537,7 +548,7 @@ class TragakiV3Card extends HTMLElement {
       <button class="dt ${hw ? 'on' : ''}" data-tap="tgl|${E.hotWater}" role="switch" aria-checked="${hw}" aria-label="Hot water ${hw ? 'on' : 'off'}">
         <span style="display:flex;width:100%;justify-content:space-between;align-items:center">${svg('drop', 34, hw ? 'var(--a2)' : 'var(--ic)')}<span class="swt ${hw ? 'on' : ''}" aria-hidden="true"><span></span></span></span>
         <span class="dn" style="font-size:24px">Hot water</span><span class="ds">${hw ? 'Heating water' : 'Off'}</span></button>
-      ${['kitchen', 'cabinet', 'living', 'bedroom', 'bath', 'hall', 'desk', 'pc', 'tv', 'closet', 'entrance', 'outdoor'].map(light).join('')}
+      ${this._config.home_lights === 'tiles' ? ['kitchen', 'cabinet', 'living', 'bedroom', 'bath', 'hall', 'desk', 'pc', 'tv', 'closet', 'entrance', 'outdoor'].map(light).join('') : this._homeRooms()}
       ${cover('curtain', 'Curtain')}${cover('shutters', 'Bedroom shutters')}
       <div class="dt ${gRun ? 'on' : ''}" style="justify-content:space-between">
         <span style="display:flex;width:100%;align-items:center;gap:10px">${svg('garage', 30, gRun ? 'var(--a2)' : 'var(--ic)')}<span style="min-width:0"><span style="display:block;font-size:21px;color:var(--tx)">Garage</span><span style="display:block;font-size:16px" class="dim">Last ${this._ago(gLast)}</span></span></span>
@@ -550,6 +561,26 @@ class TragakiV3Card extends HTMLElement {
   }
 
   // ================= ROOMS =================
+  // Home: one card per room with its lights inside
+  _homeRooms() {
+    const NM = { bedroom: 'Fan light' };
+    const G = [['kitchen', 'Kitchen', ['kitchen', 'cabinet'], 2], ['living', 'Living room', ['living', 'desk', 'pc', 'tv'], 4],
+      ['bed', 'Bedroom', ['bedroom', 'closet'], 2], ['bath', 'Bath & hall', ['bath', 'hall'], 2], ['outside', 'Outside', ['entrance', 'outdoor'], 2]];
+    return G.map(([r, title, keys, span]) => {
+      const n = keys.filter((k) => this._on(k)).length;
+      const chips = keys.map((k) => {
+        const on = this._on(k); const nm = NM[k] || DEV[k][1];
+        return `<button class="lb ${on ? 'on' : ''}" data-tap="light|${k}" data-hold="${k}" role="switch" aria-checked="${on}" aria-label="${esc(title)} ${esc(nm)}, ${this._lightState(k)}. Hold for more">
+          <span class="li">${svg(DEV[k][4], 28, on ? '#fff' : 'var(--ic)')}</span><span style="min-width:0"><span class="ln">${esc(nm)}</span><span class="ls">${this._lightState(k)}</span></span></button>`;
+      }).join('');
+      return `<section class="dt rg ${n ? 'on' : ''}" style="grid-column:span ${span}" aria-label="${esc(title)}">
+        <div style="display:flex;width:100%;align-items:center;gap:12px"><span style="font-size:23px;color:var(--tx);white-space:nowrap">${esc(title)}</span>
+          <span style="font-size:17px;white-space:nowrap;${n ? 'color:var(--a2);font-weight:500' : ''}" class="${n ? '' : 'muted'}">${n ? n + ' of ' + keys.length + ' on' : 'All off'}</span>
+          <button class="swt ${n ? 'on' : ''}" style="margin-left:auto" data-tap="grp|${r}|${n ? 'off' : 'on'}" role="switch" aria-checked="${n > 0}" aria-label="All ${esc(title)} lights"><span></span></button></div>
+        <div style="flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(${keys.length},minmax(0,1fr));gap:10px;margin-top:10px">${chips}</div></section>`;
+    }).join('');
+  }
+
   _roomBar(room) {
     return `<nav class="roombar" aria-label="Rooms"><button class="rb ${room ? '' : 'cur'}" style="flex:none;width:70px" data-tap="nav|rooms" aria-label="All rooms" ${room ? '' : 'aria-current="page"'}>${svg('grid', 26)}</button>
       ${ROOMS.map(([r, name]) => `<button class="rb ${r === room ? 'cur' : ''}" data-tap="room|${r}" ${r === room ? 'aria-current="page"' : ''}><span class="dot ${this._roomLit(r) ? 'on' : ''}"></span>${esc(name)}</button>`).join('')}</nav>`;

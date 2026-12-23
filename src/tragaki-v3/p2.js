@@ -171,4 +171,15 @@ button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .light .camt{border-color:rgba(255,255,255,.9);box-shadow:0 6px 22px rgba(70,30,15,.2)}
 .label{color:#fff}
 .light .dot{background:#8A9099}
+
+/* home room cards with lights inside */
+.dt.rg{padding:12px 14px}
+.lb{min-width:0;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:18px;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--tx)}
+.lb .li{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.lb.on{border-color:var(--a);background:rgba(175,99,75,.3)}.lb.on .li{background:var(--a)}
+.lb .ln{display:block;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .ls{display:block;font-size:16px;color:var(--mu);white-space:nowrap}.lb.on .ls{color:var(--a2);font-weight:500}
+.light .lb{background:rgba(255,255,255,.8);border:1px solid rgba(20,22,26,.1)}
+.light .lb.on{background:#fff;border:2px solid #AF634B}
+.light .lb .li{background:rgba(20,22,26,.06)}.light .lb.on .li{background:#AF634B}
 `;
