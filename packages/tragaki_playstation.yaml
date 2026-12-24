@@ -37,11 +37,35 @@ automation:
           {% set last = this.attributes.last_triggered %}
           {{ trigger.id == 'first' or last is none or (now() - last).total_seconds() > 3540 }}
     actions:
+      - action: script.kitchen_announce
+        data:
+          message: "Κρις, παίζεις μία ώρα στο PlayStation. Ώρα για ένα μικρό διάλειμμα. Σήκω, πιες λίγο νερό και ξεκούρασε τα μάτια σου."
+        continue_on_error: true
+
+script:
+  # Airport-style "ding-ding-dong" on the Kitchen speaker, then the message in Greek.
+  kitchen_announce:
+    alias: Kitchen announcement (chime + message)
+    icon: mdi:bullhorn
+    mode: queued
+    fields:
+      message:
+        description: Text to say (Greek)
+        example: "Το φαγητό είναι έτοιμο"
+    sequence:
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.kitchen_speaker
+        data:
+          media_content_id: /local/tragaki/sounds/chime.mp3?v=1
+          media_content_type: music
+        continue_on_error: true
+      - delay: "00:00:04"
       - action: tts.speak
         target:
           entity_id: tts.google_translate_en_com
         data:
           media_player_entity_id: media_player.kitchen_speaker
           language: el
-          message: "Κρις, παίζεις μία ώρα στο PlayStation. Ώρα για ένα μικρό διάλειμμα. Σήκω, πιες λίγο νερό και ξεκούρασε τα μάτια σου."
+          message: "{{ message }}"
         continue_on_error: true
