@@ -1,0 +1,37 @@
+# Κρις – PlayStation break reminder.
+# The PlayStation (UniFi tracker, MAC f4:64:12:39:d8:f4) online for 1 hour -> the Kitchen speaker says take a break.
+# Repeats every hour while it keeps playing. Quiet between 23:00 and 09:00.
+automation:
+  - id: tragaki_playstation_break
+    alias: "PlayStation – break reminder for Κρις"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: device_tracker.playstation_b
+        to: home
+        for: "01:00:00"
+        id: first
+      - trigger: time_pattern
+        minutes: "/5"
+        id: repeat
+    conditions:
+      - condition: state
+        entity_id: device_tracker.playstation_b
+        state: home
+        for: "01:00:00"
+      - condition: time
+        after: "09:00:00"
+        before: "23:00:00"
+      - condition: template
+        value_template: >
+          {% set last = this.attributes.last_triggered %}
+          {{ trigger.id == 'first' or last is none or (now() - last).total_seconds() > 3540 }}
+    actions:
+      - action: tts.speak
+        target:
+          entity_id: tts.google_translate_en_com
+        data:
+          media_player_entity_id: media_player.kitchen_speaker
+          language: el
+          message: "Κρις, παίζεις μία ώρα στο PlayStation. Ώρα για ένα μικρό διάλειμμα. Σήκω, πιες λίγο νερό και ξεκούρασε τα μάτια σου."
+        continue_on_error: true
