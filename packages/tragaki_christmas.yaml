@@ -1,0 +1,60 @@
+# Christmas mood for the Govee lights. No tablet button – Nikos asks Claude in chat.
+#   "Christmas on"  -> script.christmas_mood_on   (saves how the lights are, then Christmas scenes)
+#   "Christmas off" -> script.christmas_mood_off  (puts the lights back as they were)
+script:
+  christmas_mood_on:
+    alias: Christmas mood on
+    icon: mdi:pine-tree
+    mode: single
+    sequence:
+      - action: scene.create
+        data:
+          scene_id: before_christmas
+          snapshot_entities:
+            - light.home_kitchen_light
+            - light.home_tv_light
+            - light.home_desk_light
+            - light.pc_back_light
+            - light.rack_led_strip
+      - action: light.turn_on
+        target:
+          entity_id: [light.home_kitchen_light, light.home_tv_light, light.home_desk_light]
+        data:
+          effect: Christmas Tree
+        continue_on_error: true
+      - action: light.turn_on
+        target:
+          entity_id: [light.pc_back_light, light.rack_led_strip]
+        data:
+          effect: Christmas
+        continue_on_error: true
+
+  christmas_mood_off:
+    alias: Christmas mood off
+    icon: mdi:pine-tree-variant-outline
+    mode: single
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ states('scene.before_christmas') not in ['unknown', 'unavailable'] }}"
+        then:
+          - action: scene.turn_on
+            target:
+              entity_id: scene.before_christmas
+        else:
+          # no saved state (e.g. after a restart): normal white
+          - action: light.turn_on
+            target:
+              entity_id: light.home_kitchen_light
+            data: { color_temp_kelvin: 5000, brightness_pct: 100 }
+            continue_on_error: true
+          - action: light.turn_on
+            target:
+              entity_id: [light.home_tv_light, light.home_desk_light, light.rack_led_strip]
+            data: { color_temp_kelvin: 3000, brightness_pct: 60 }
+            continue_on_error: true
+          - action: light.turn_on
+            target:
+              entity_id: light.pc_back_light
+            data: { color_temp_kelvin: 5600, brightness_pct: 30 }
+            continue_on_error: true
