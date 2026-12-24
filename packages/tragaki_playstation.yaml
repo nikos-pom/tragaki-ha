@@ -1,14 +1,24 @@
 # Κρις – PlayStation break reminder.
-# The PlayStation (UniFi tracker, MAC f4:64:12:39:d8:f4) online for 1 hour -> the Kitchen speaker says take a break.
-# Repeats every hour while it keeps playing. Quiet between 23:00 and 09:00.
+# "Playing" = PlayStation online (UniFi tracker, MAC f4:64:12:39:d8:f4) AND the living room Samsung TV is on.
+# The TV does not report its HDMI source to Home Assistant, so TV on is the best check (it filters out rest mode).
+# After 1 hour of playing the Kitchen speaker says take a break; repeats every hour. Quiet 23:00–09:00.
+template:
+  - binary_sensor:
+      - name: "PlayStation playing"
+        unique_id: tragaki_playstation_playing
+        icon: mdi:sony-playstation
+        state: >
+          {{ is_state('device_tracker.playstation_b', 'home')
+             and is_state('media_player.samsung_tragaki_qe55q60bauxxh', 'on') }}
+
 automation:
   - id: tragaki_playstation_break
     alias: "PlayStation – break reminder for Κρις"
     mode: single
     triggers:
       - trigger: state
-        entity_id: device_tracker.playstation_b
-        to: home
+        entity_id: binary_sensor.playstation_playing
+        to: "on"
         for: "01:00:00"
         id: first
       - trigger: time_pattern
@@ -16,8 +26,8 @@ automation:
         id: repeat
     conditions:
       - condition: state
-        entity_id: device_tracker.playstation_b
-        state: home
+        entity_id: binary_sensor.playstation_playing
+        state: "on"
         for: "01:00:00"
       - condition: time
         after: "09:00:00"
