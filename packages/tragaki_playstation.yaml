@@ -57,7 +57,7 @@ script:
         target:
           entity_id: media_player.kitchen_speaker
         data:
-          media_content_id: /local/tragaki/sounds/chime.mp3?v=1
+          media_content_id: /local/tragaki/sounds/chime.mp3?v=2
           media_content_type: music
         continue_on_error: true
       - delay: "00:00:04"
