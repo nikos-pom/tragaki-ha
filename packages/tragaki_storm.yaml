@@ -1,0 +1,60 @@
+# Living room "thunderstorm" prank: lightning on Desk + TV light, thunder on the Kitchen speaker.
+# Start: script.storm_on (keeps going, max 15 minutes)   Stop: script.storm_off (puts the lights back)
+script:
+  storm_on:
+    alias: Storm on (living room)
+    icon: mdi:weather-lightning
+    mode: single
+    sequence:
+      - action: scene.create
+        data:
+          scene_id: before_storm
+          snapshot_entities: [light.home_desk_light, light.home_tv_light, switch.switch_livingroom_up]
+      - action: homeassistant.turn_off
+        target:
+          entity_id: [light.home_desk_light, light.home_tv_light, switch.switch_livingroom_up]
+      - repeat:
+          count: 40
+          sequence:
+            - delay:
+                seconds: "{{ range(6, 16) | random }}"
+            - action: light.turn_on
+              target: { entity_id: [light.home_desk_light, light.home_tv_light] }
+              data: { brightness_pct: 100, color_temp_kelvin: 6500 }
+              continue_on_error: true
+            - action: media_player.play_media
+              target: { entity_id: media_player.kitchen_speaker }
+              data:
+                media_content_id: /local/tragaki/sounds/thunder.mp3?v=1
+                media_content_type: music
+              continue_on_error: true
+            - action: light.turn_off
+              target: { entity_id: [light.home_desk_light, light.home_tv_light] }
+              continue_on_error: true
+            - if:
+                - condition: template
+                  value_template: "{{ range(0, 2) | random == 1 }}"
+              then:
+                - action: light.turn_on
+                  target: { entity_id: [light.home_desk_light, light.home_tv_light] }
+                  data: { brightness_pct: 100, color_temp_kelvin: 6500 }
+                  continue_on_error: true
+                - action: light.turn_off
+                  target: { entity_id: [light.home_desk_light, light.home_tv_light] }
+                  continue_on_error: true
+            - delay: "00:00:06"
+      - action: script.storm_off
+
+  storm_off:
+    alias: Storm off (lights back)
+    icon: mdi:weather-sunny
+    mode: single
+    sequence:
+      - action: script.turn_off
+        target: { entity_id: script.storm_on }
+      - action: media_player.media_stop
+        target: { entity_id: media_player.kitchen_speaker }
+        continue_on_error: true
+      - action: scene.turn_on
+        target: { entity_id: scene.before_storm }
+        continue_on_error: true
