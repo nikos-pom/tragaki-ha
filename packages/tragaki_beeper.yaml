@@ -1,0 +1,20 @@
+# Small alarm: short "beep-beep" on the Kitchen speaker every 2 minutes.
+# Start: script.kitchen_beeper  ·  Stop: script.turn_off script.kitchen_beeper
+# Stops by itself after 1 hour.
+script:
+  kitchen_beeper:
+    alias: Kitchen beeper (every 2 minutes)
+    icon: mdi:alarm-light-outline
+    mode: restart
+    sequence:
+      - repeat:
+          count: 30
+          sequence:
+            - action: media_player.play_media
+              target:
+                entity_id: media_player.kitchen_speaker
+              data:
+                media_content_id: /local/tragaki/sounds/beep.mp3?v=1
+                media_content_type: music
+              continue_on_error: true
+            - delay: "00:02:00"
