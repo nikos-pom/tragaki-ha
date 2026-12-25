@@ -118,6 +118,10 @@ script:
         data:
           media_content_id: /local/tragaki/media/storm.mp4?v=1
           media_content_type: video/mp4
+      - delay: "00:00:03"
+      - action: media_player.media_play
+        target: { entity_id: media_player.samsung_tragaki }
+        continue_on_error: true
 
   # Ghost face jump scare on the living room TV (DLNA): lights off, static, face + scream, lights back.
   tv_ghost:
@@ -137,6 +141,10 @@ script:
         data:
           media_content_id: /local/tragaki/media/ghost.mp4?v=1
           media_content_type: video/mp4
+      - delay: "00:00:03"
+      - action: media_player.media_play
+        target: { entity_id: media_player.samsung_tragaki }
+        continue_on_error: true
       - delay: "00:00:10"
       - action: scene.turn_on
         target: { entity_id: scene.before_tv_ghost }
