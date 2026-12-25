@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.4.1';
+const V3 = '1.4.2';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -37,6 +37,7 @@ const E = {
 // device key -> [entity ids, name, kind, room, icon]
 const DEV = {
   kitchen: [[E.kitchen], 'Ceiling', 'light', 'kitchen', 'l_ceiling'], cabinet: [[E.cabinet], 'Cabinet', 'light', 'kitchen', 'l_shelf'],
+  rack: [['light.rack_led_strip'], 'Rack', 'light', 'kitchen', 'l_string'],
   curtain: [[E.curtain], 'Curtain', 'shutter', 'kitchen', 'curtain'],
   living: [[E.living], 'Ceiling', 'light', 'living', 'l_spots'],  // desk light left out: it runs on automation only
   pc: [[E.pc], 'PC light', 'light', 'living', 'l_pc'], tv: [[E.tv], 'TV light', 'light', 'living', 'l_tv'],

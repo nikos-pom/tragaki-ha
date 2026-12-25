@@ -1,7 +1,7 @@
 
   // ================= LIGHTS =================
   _lights() {
-    const RL = [['kitchen', 'Kitchen', ['kitchen', 'cabinet']], ['living', 'Living room', ['living', 'pc', 'tv']], ['bed', 'Bedroom', ['bedroom', 'closet']],
+    const RL = [['kitchen', 'Kitchen', ['kitchen', 'cabinet', 'rack']], ['living', 'Living room', ['living', 'pc', 'tv']], ['bed', 'Bedroom', ['bedroom', 'closet']],
       ['bath', 'Bath & hall', ['bath', 'hall']], ['outside', 'Outside', ['entrance', 'outdoor']]];
     const sel = RL.find((r) => r[0] === this._ui.lsel) || RL[0];
     const rows = RL.map(([rk, name, keys]) => {

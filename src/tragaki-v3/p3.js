@@ -211,7 +211,7 @@ class TragakiV3Card extends HTMLElement {
   // Home: one card per room with its lights inside
   _homeRooms() {
     const NM = { bedroom: 'Fan light' };
-    const G = [['kitchen', 'Kitchen', ['kitchen', 'cabinet'], 2], ['living', 'Living room', ['living', 'pc', 'tv'], 4],
+    const G = [['kitchen', 'Kitchen', ['kitchen', 'cabinet', 'rack'], 3], ['living', 'Living room', ['living', 'pc', 'tv'], 3],
       ['bed', 'Bedroom', ['bedroom', 'closet'], 2], ['bath', 'Bath & hall', ['bath', 'hall'], 2], ['outside', 'Outside', ['entrance', 'outdoor'], 2]];
     return G.map(([r, title, keys, span]) => {
       const n = keys.filter((k) => this._on(k)).length;
