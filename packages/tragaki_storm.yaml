@@ -118,3 +118,26 @@ script:
         data:
           media_content_id: /local/tragaki/media/storm.mp4?v=1
           media_content_type: video/mp4
+
+  # Ghost face jump scare on the living room TV (DLNA): lights off, static, face + scream, lights back.
+  tv_ghost:
+    alias: TV ghost face
+    icon: mdi:ghost-outline
+    mode: single
+    sequence:
+      - action: scene.create
+        data:
+          scene_id: before_tv_ghost
+          snapshot_entities: [light.home_desk_light, light.home_tv_light, switch.switch_livingroom_up]
+      - action: homeassistant.turn_off
+        target: { entity_id: [light.home_desk_light, light.home_tv_light, switch.switch_livingroom_up] }
+        continue_on_error: true
+      - action: media_player.play_media
+        target: { entity_id: media_player.samsung_tragaki }
+        data:
+          media_content_id: /local/tragaki/media/ghost.mp4?v=1
+          media_content_type: video/mp4
+      - delay: "00:00:10"
+      - action: scene.turn_on
+        target: { entity_id: scene.before_tv_ghost }
+        data: { transition: 2 }
