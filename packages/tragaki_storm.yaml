@@ -106,3 +106,15 @@ script:
       - action: media_player.volume_set
         target: { entity_id: media_player.kitchen_speaker }
         data: { volume_level: 0.5 }
+
+  # Lightning video with thunder on the living room TV (DLNA). The TV must be on.
+  tv_storm:
+    alias: TV storm video
+    icon: mdi:television-classic
+    mode: single
+    sequence:
+      - action: media_player.play_media
+        target: { entity_id: media_player.samsung_tragaki }
+        data:
+          media_content_id: /local/tragaki/media/storm.mp4?v=1
+          media_content_type: video/mp4
