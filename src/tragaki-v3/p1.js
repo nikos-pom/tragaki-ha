@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.4.2';
+const V3 = '1.4.3';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -101,6 +101,8 @@ const ICON = {
   closet: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 11v2M14 11v2"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   power: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+  sunrise: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/>',
+  sunset: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 5l-4 4-4-4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   movie: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"/>',
   shutter: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14"/>',

@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.4.2';
+const V3 = '1.4.3';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -101,6 +101,8 @@ const ICON = {
   closet: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 11v2M14 11v2"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   power: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+  sunrise: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/>',
+  sunset: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 5l-4 4-4-4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   movie: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"/>',
   shutter: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14"/>',
@@ -1017,11 +1019,11 @@ class TragakiV3Card extends HTMLElement {
         .greet{font-size:min(3.4vw,5.4vh);font-weight:300;opacity:.9}.greet b{font-weight:400;color:#F0B49E}
         .time{font-size:min(18vw,30vh);font-weight:200;line-height:.95;letter-spacing:-.02em}
         .date{margin-top:1.4vh;font-size:min(3vw,4.8vh);font-weight:300;opacity:.88}
-        .wxb{position:absolute;left:6vw;right:6vw;bottom:7vh;display:flex;gap:4vw;align-items:center;transition:transform 2s ease}
+        .wxb{position:absolute;left:5vw;right:4vw;bottom:7vh;display:flex;gap:2.4vw;align-items:center;transition:transform 2s ease}
         .now{display:flex;align-items:center;gap:1.4vw;font-size:min(4vw,6.5vh);font-weight:300}
-        .d{display:flex;flex-direction:column;gap:.8vh;padding-left:3vw;border-left:1px solid rgba(255,255,255,.2)}
+        .d{display:flex;flex-direction:column;gap:.8vh;padding-left:2.2vw;border-left:1px solid rgba(255,255,255,.2)}
         .dn{font-size:min(1.6vw,2.6vh);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
-        .dr{display:flex;align-items:center;gap:1vw;font-size:min(2.4vw,3.8vh);font-weight:300}.dl{opacity:.55}
+        .dr{display:flex;align-items:center;gap:1vw;white-space:nowrap;font-size:min(2.4vw,3.8vh);font-weight:300}.dl{opacity:.55}
       </style><div class="ss"><div class="box"><div class="greet"></div><div class="time"></div><div class="date"></div></div><div class="wxb"></div></div>`;
       r.querySelector('.ss').addEventListener('click', () => { if (window.fully && typeof window.fully.stopScreensaver === 'function') window.fully.stopScreensaver(); });
     }
@@ -1038,9 +1040,10 @@ class TragakiV3Card extends HTMLElement {
     }
     el('.date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const a = this._s(E.weather)?.attributes || {};
-    const days = ((this._fc && this._fc.daily) || []).slice(1, 4);
+    const days = ((this._fc && this._fc.daily) || []).slice(1, 5);
     const html = `<div class="now">${wxIcon(this._st(E.weather), 64, '#fff')}<span>${a.temperature != null ? Math.round(a.temperature) + '°' : '–'}</span></div>` + days.map((f) => `<div class="d"><span class="dn">${new Date(f.datetime).toLocaleDateString('en-GB', { weekday: 'short' })}</span>
-      <span class="dr">${wxIcon(f.condition, 36, '#fff')}<span>${Math.round(f.temperature)}°<span class="dl"> / ${f.templow != null ? Math.round(f.templow) + '°' : ''}</span></span></span></div>`).join('');
+      <span class="dr">${wxIcon(f.condition, 36, '#fff')}<span>${Math.round(f.temperature)}°<span class="dl"> / ${f.templow != null ? Math.round(f.templow) + '°' : ''}</span></span></span></div>`).join('')
+      + `<div class="d sun"><span class="dr">${svg('sunrise', 30, '#F0B49E')}<span>${this._sunT('next_rising')}</span></span><span class="dr">${svg('sunset', 30, '#F0B49E')}<span>${this._sunT('next_setting')}</span></span></div>`;
     if (el('.wxb').dataset.h !== html) { el('.wxb').innerHTML = html; el('.wxb').dataset.h = html; }
   }
 
