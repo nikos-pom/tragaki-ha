@@ -4,7 +4,7 @@
  * and the screen is patched in place on every update (no full redraw), so it stays smooth on the tablet.
  * Dashboard: /tablet-v3 · Resource: /local/tragaki/loader.js (the loader also imports this file).
  */
-const V3 = '1.4.3';
+const V3 = '1.4.4';
 
 const E = {
   kitchen: 'switch.switch_kitchen_left', cabinet: 'light.home_kitchen_light', entrance: 'switch.switch_kitchen_right',
@@ -39,8 +39,8 @@ const DEV = {
   kitchen: [[E.kitchen], 'Ceiling', 'light', 'kitchen', 'l_ceiling'], cabinet: [[E.cabinet], 'Cabinet', 'light', 'kitchen', 'l_shelf'],
   rack: [['light.rack_led_strip'], 'Rack', 'light', 'kitchen', 'l_string'],
   curtain: [[E.curtain], 'Curtain', 'shutter', 'kitchen', 'curtain'],
-  living: [[E.living], 'Ceiling', 'light', 'living', 'l_spots'],  // desk light left out: it runs on automation only
-  pc: [[E.pc], 'PC light', 'light', 'living', 'l_pc'], tv: [[E.tv], 'TV light', 'light', 'living', 'l_tv'],
+  living: [[E.living], 'Ceiling', 'light', 'living', 'l_spots'],desk: [[E.desk], 'Desk', 'light', 'living', 'l_desk'],
+  pc: [[E.pc], 'PC light', 'light', 'kitchen', 'l_pc'], tv: [[E.tv], 'TV light', 'light', 'living', 'l_tv'],
   bedroom: [[E.bedroom, E.bedroomTop], 'Bedroom', 'light', 'bed', 'l_fan'], closet: [[E.closet], 'Closet', 'light', 'bed', 'closet'],
   shutters: [[E.shutters], 'Shutters', 'shutter', 'bed', 'shutter'],
   bath: [[E.bath], 'Bathroom', 'light', 'bath', 'l_down'], hall: [[E.hall], 'Hallway', 'light', 'bath', 'l_ceiling'],
@@ -587,9 +587,10 @@ class TragakiV3Card extends HTMLElement {
   // Home: one card per room with its lights inside
   _homeRooms() {
     const NM = { bedroom: 'Fan light' };
-    const G = [['kitchen', 'Kitchen', ['kitchen', 'cabinet', 'rack'], 3], ['living', 'Living room', ['living', 'pc', 'tv'], 3],
-      ['bed', 'Bedroom', ['bedroom', 'closet'], 2], ['bath', 'Bath & hall', ['bath', 'hall'], 2], ['outside', 'Outside', ['entrance', 'outdoor'], 2]];
-    return G.map(([r, title, keys, span]) => {
+    // 12-column inner grid: Kitchen (4 lights) 7 + Living room (3) 5 / Bedroom, Bath & hall, Outside 4 each
+    const G = [['kitchen', 'Kitchen', ['kitchen', 'cabinet', 'rack', 'pc'], 7], ['living', 'Living room', ['living', 'desk', 'tv'], 5],
+      ['bed', 'Bedroom', ['bedroom', 'closet'], 4], ['bath', 'Bath & hall', ['bath', 'hall'], 4], ['outside', 'Outside', ['entrance', 'outdoor'], 4]];
+    return `<div style="grid-column:1/-1;grid-row:span 2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0">` + G.map(([r, title, keys, span]) => {
       const n = keys.filter((k) => this._on(k)).length;
       const chips = keys.map((k) => {
         const on = this._on(k); const nm = NM[k] || DEV[k][1];
@@ -601,7 +602,7 @@ class TragakiV3Card extends HTMLElement {
           <span style="font-size:17px;white-space:nowrap;${n ? 'color:var(--a2);font-weight:500' : ''}" class="${n ? '' : 'muted'}">${n ? n + ' of ' + keys.length + ' on' : 'All off'}</span>
           <button class="swt ${n ? 'on' : ''}" style="margin-left:auto" data-tap="grp|${r}|${n ? 'off' : 'on'}" role="switch" aria-checked="${n > 0}" aria-label="All ${esc(title)} lights"><span></span></button></div>
         <div style="flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(${keys.length},minmax(0,1fr));gap:10px;margin-top:10px">${chips}</div></section>`;
-    }).join('');
+    }).join('') + '</div>';
   }
 
   _roomBar(room) {
@@ -738,7 +739,7 @@ class TragakiV3Card extends HTMLElement {
 
   // ================= LIGHTS =================
   _lights() {
-    const RL = [['kitchen', 'Kitchen', ['kitchen', 'cabinet', 'rack']], ['living', 'Living room', ['living', 'pc', 'tv']], ['bed', 'Bedroom', ['bedroom', 'closet']],
+    const RL = [['kitchen', 'Kitchen', ['kitchen', 'cabinet', 'rack', 'pc']], ['living', 'Living room', ['living', 'desk', 'tv']], ['bed', 'Bedroom', ['bedroom', 'closet']],
       ['bath', 'Bath & hall', ['bath', 'hall']], ['outside', 'Outside', ['entrance', 'outdoor']]];
     const sel = RL.find((r) => r[0] === this._ui.lsel) || RL[0];
     const rows = RL.map(([rk, name, keys]) => {
