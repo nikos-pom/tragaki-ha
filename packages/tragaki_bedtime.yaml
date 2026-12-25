@@ -28,6 +28,17 @@ script:
       # desk: night light (amber 3 %)
       - action: script.desk_night_light
         continue_on_error: true
+      # remember the rack light's day state (only if it is not already in night amber)
+      - if:
+          - condition: template
+            value_template: >
+              {{ is_state('light.rack_led_strip', 'on')
+                 and state_attr('light.rack_led_strip', 'rgb_color') | list != [255, 84, 5] }}
+        then:
+          - action: scene.create
+            data:
+              scene_id: rack_day_state
+              snapshot_entities: [light.rack_led_strip]
       # rack LED: amber 20 %
       - action: light.turn_on
         target:

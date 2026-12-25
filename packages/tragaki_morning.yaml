@@ -1,0 +1,46 @@
+# Morning 08:00 – end of night mode:
+#   desk light (night amber) -> off
+#   rack light -> back to its day white (state saved by Bedtime; fallback warm white 60 %)
+automation:
+  - id: tragaki_morning_night_mode_off
+    alias: "Morning – night mode off (desk off, rack back to white)"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "08:00:00"
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.home_desk_light
+        continue_on_error: true
+      - if:
+          - condition: state
+            entity_id: light.rack_led_strip
+            state: "on"
+        then:
+          - action: script.rack_day_white
+            continue_on_error: true
+
+script:
+  rack_day_white:
+    alias: Rack light back to day white
+    icon: mdi:led-strip-variant
+    mode: single
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ state_attr('scene.rack_day_state', 'entity_id') is not none }}"
+        then:
+          - action: scene.turn_on
+            target:
+              entity_id: scene.rack_day_state
+            data:
+              transition: 2
+        else:
+          - action: light.turn_on
+            target:
+              entity_id: light.rack_led_strip
+            data:
+              color_temp_kelvin: 3000
+              brightness_pct: 60
+              transition: 2
